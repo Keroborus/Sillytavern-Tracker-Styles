@@ -1,6 +1,6 @@
 # Tracker Styles (SillyTavern extension)
 
-A companion to **Tracker Enhanced** (`SillyTavern-Tracker`). It restyles the tracker drawn
+A companion to [**Tracker Enhanced**](https://github.com/luisbrandao/SillyTavern-Tracker). It restyles the tracker drawn
 above each message when the tracker's message template uses the `trk-*` classes. This was
 Asgard Rail's Tracker tab (up to 2.8); it now works with any theme. When Asgard Rail is on,
 the colours you leave empty follow its look.
