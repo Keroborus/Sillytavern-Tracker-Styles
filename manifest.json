@@ -1,0 +1,14 @@
+{
+    "display_name": "Tracker Styles",
+    "description": "Styles for Tracker Enhanced's message tracker (trk-* templates): seventeen presets, per-part styles and colours, fold button text, and thirteen dividers. A scene banner, floating window or dock shows the latest tracker and what changed; the dock folds to a rail of date, time, place, weather and cast tiles. Weather can play behind the chat, and any field can be locked from the dock. Private thoughts show in every design, and portraits can come from the card's gallery.",
+    "loading_order": 60,
+    "requires": [],
+    "optional": [],
+    "js": "index.js",
+    "css": "style.css",
+    "author": "Personal",
+    "version": "1.12.1",
+    "license": "MIT",
+    "homepage": "",
+    "auto_update": false
+}

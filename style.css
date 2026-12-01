@@ -1,0 +1,1749 @@
+/* =====================================================================
+   Tracker Styles: styles for Tracker Enhanced message templates that use
+   the trk-* classes (moved out of Asgard Rail 2.8). Three parts, each
+   styled on its own:
+     top line    .trk-pills / .trk-present      html.tks-top-<style>
+     fold        summary                        html.tks-fold-<style>
+     inside      .mes_tracker_characters        html.tks-cards-<style>
+   The divider after it is generated in index.js.
+
+   Colours: each part reads --tks-<part>-accent / -fill / -line / -label
+   (and -name for the cards), written by index.js only when you pick one.
+   Left empty, the styles use Asgard Rail's --lrt-* tokens when that theme
+   is on, and SillyTavern's theme colours otherwise.
+   ===================================================================== */
+
+html.tks-on .mes_tracker {
+  --trk-accent: var(--tks-accent, var(--lrt-accent, var(--SmartThemeQuoteColor, #c9a227)));
+  --trk-on-accent: var(--lrt-accent-ink, #111);
+  --trk-band: var(--lrt-surface, var(--SmartThemeBlurTintColor, #1b1b1b));
+  --trk-band-text: var(--lrt-text, var(--SmartThemeBodyColor, #ddd));
+}
+html.tks-on.lrt-on.lrt-look-asgard .mes_tracker {
+  --trk-accent: var(--tks-accent, var(--vr-rule, #a86f1c));
+  --trk-on-accent: var(--vr-parch, #f3e9d2);
+}
+
+/* each part's own colours, falling back to the shared ones */
+html.tks-on .mes_tracker :is(.trk-pills, .trk-present) {
+  --tk-a: var(--tks-top-accent, var(--trk-accent));
+  --tk-ln: var(--tks-top-line, color-mix(in srgb, currentColor 18%, transparent));
+  --tk-soft: color-mix(in srgb, currentColor 6%, transparent);
+  --tk-mut: color-mix(in srgb, currentColor 62%, transparent);
+}
+html.tks-on .mes_tracker summary {
+  --tk-a: var(--tks-fold-accent, var(--trk-accent));
+  --tk-ln: var(--tks-fold-line, color-mix(in srgb, currentColor 18%, transparent));
+  --tk-soft: color-mix(in srgb, currentColor 6%, transparent);
+  --tk-mut: color-mix(in srgb, currentColor 62%, transparent);
+}
+html.tks-on .mes_tracker .mes_tracker_characters {
+  --tk-a: var(--tks-cards-accent, var(--trk-accent));
+  --tk-ln: var(--tks-cards-line, color-mix(in srgb, currentColor 18%, transparent));
+  --tk-soft: color-mix(in srgb, currentColor 6%, transparent);
+  --tk-mut: color-mix(in srgb, currentColor 62%, transparent);
+  --tk-card-min: var(--tks-card-min, 230px);
+}
+
+/* ---------- shared by every style ---------- */
+html.tks-on .mes_tracker .tracker_default_mes_template { margin: 0 0 12px; font-size: var(--tks-size, .86em) !important; line-height: 1.45; }
+html.tks-on .mes_tracker summary { list-style: none; cursor: pointer; }
+html.tks-on .mes_tracker summary::-webkit-details-marker { display: none; }
+html.tks-on .mes_tracker .trk-pill strong { font-weight: 700; }
+/* Tracker Enhanced indents the details 20px; the cards line up with everything else instead */
+html.tks-on .mes_tracker .tracker_default_mes_template details .mes_tracker_characters { padding-left: 0; }
+html.tks-on .mes_tracker .mes_tracker_characters { display: grid !important; grid-template-columns: repeat(auto-fit, minmax(min(100%, var(--tk-card-min)), 1fr)); gap: 8px; }
+html.tks-on .mes_tracker .trk-row { display: flex; gap: 8px; }
+html.tks-on .mes_tracker .trk-k { flex: 0 0 72px; }
+html.tks-on .mes_tracker .trk-v { flex: 1; min-width: 0; }
+
+/* switches: labels, icons, who is present, NPCs */
+html.tks-on.tks-nolabels .mes_tracker :is(.trk-pills, .trk-present) .trk-pill strong { display: none !important; }
+html.tks-on.tks-nopresent .mes_tracker .trk-present { display: none !important; }
+html.tks-on.tks-nonpcs .mes_tracker:not(.tks-bn-trk) .trk-npc { display: none !important; }  /* the banner has its own NPC setting */
+html.tks-on.tks-icons .mes_tracker :is(.trk-pills, .trk-present) .trk-pill::before {
+  margin-right: .45em;
+  font-family: "Font Awesome 6 Free";
+  font-weight: 900;
+  font-size: .9em;
+  color: var(--tks-top-label, var(--tk-a));
+}
+html.tks-on.tks-icons .mes_tracker .trk-pills .trk-pill:nth-child(1)::before { content: "\f254"; } /* elapsed: hourglass */
+html.tks-on.tks-icons .mes_tracker .trk-pills .trk-pill:nth-child(2)::before { content: "\f017"; } /* time: clock */
+html.tks-on.tks-icons .mes_tracker .trk-pills .trk-pill:nth-child(3)::before { content: "\f3c5"; } /* location: pin */
+html.tks-on.tks-icons .mes_tracker .trk-pills .trk-pill:nth-child(4)::before { content: "\f6c4"; } /* weather: cloud and sun */
+html.tks-on.tks-icons .mes_tracker .trk-pills .trk-pill:nth-child(5)::before { content: "\f05a"; } /* anything after: info */
+html.tks-on.tks-icons .mes_tracker .trk-present .trk-pill::before { content: "\f0c0"; }           /* present: people */
+
+/* =====================================================================
+   TOP LINE: time, place, weather, who is present
+   ===================================================================== */
+
+/* --- Ledger: a labelled line with a rule under it --- */
+html.tks-on.tks-top-ledger .mes_tracker :is(.trk-pills, .trk-present) { display: flex; flex-wrap: wrap; row-gap: 3px; background: var(--tks-top-fill, none); }
+html.tks-on.tks-top-ledger .mes_tracker .trk-pills { padding-bottom: 6px; border-bottom: 1px solid var(--tk-ln); }
+html.tks-on.tks-top-ledger .mes_tracker .trk-present { padding: 6px 0; }
+html.tks-on.tks-top-ledger .mes_tracker .trk-pill { padding: 0 12px; border-left: 1px solid var(--tk-ln); }
+html.tks-on.tks-top-ledger .mes_tracker .trk-pill:first-child { padding-left: 0; border-left: 0; }
+html.tks-on.tks-top-ledger .mes_tracker .trk-pill strong { margin-right: 5px; font-size: .76em; letter-spacing: .1em; text-transform: uppercase; color: var(--tks-top-label, var(--tk-a)); }
+
+/* --- Chips: filled rounded chips --- */
+html.tks-on.tks-top-chips .mes_tracker :is(.trk-pills, .trk-present) { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 6px; }
+html.tks-on.tks-top-chips .mes_tracker .trk-pill {
+  display: inline-flex;
+  align-items: baseline;
+  max-width: 100%;
+  padding: 3px 11px 3px 9px;
+  background: var(--tks-top-fill, color-mix(in srgb, var(--tk-a) 12%, transparent));
+  border: 1px solid var(--tks-top-line, color-mix(in srgb, var(--tk-a) 35%, transparent));
+  border-radius: 999px;
+}
+html.tks-on.tks-top-chips .mes_tracker .trk-pill strong { margin-right: 5px; font-size: .78em; letter-spacing: .06em; text-transform: uppercase; color: var(--tks-top-label, var(--tk-a)); }
+
+/* --- Outline: rounded chips drawn in a line, no fill --- */
+html.tks-on.tks-top-outline .mes_tracker :is(.trk-pills, .trk-present) { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 6px; }
+html.tks-on.tks-top-outline .mes_tracker .trk-pill {
+  display: inline-flex;
+  align-items: baseline;
+  max-width: 100%;
+  padding: 2px 10px;
+  background: var(--tks-top-fill, transparent);
+  border: 1px solid var(--tks-top-line, var(--tk-a));
+  border-radius: 999px;
+}
+html.tks-on.tks-top-outline .mes_tracker .trk-pill strong { margin-right: 5px; font-weight: 600; color: var(--tks-top-label, var(--tk-a)); }
+
+/* --- Banner: one joined strip in the rail's colours, labels above values --- */
+html.tks-on.tks-top-banner .mes_tracker .trk-pills {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(120px, 1fr));
+  overflow: hidden;
+  color: var(--tks-top-ink, var(--trk-band-text));
+  background: var(--tks-top-fill, var(--trk-band));
+  border: 1px solid var(--tks-top-line, var(--tk-a));
+  border-radius: 6px;
+}
+html.tks-on.tks-top-banner .mes_tracker .trk-pills .trk-pill { display: flex; flex-direction: column; padding: 6px 12px; border-left: 1px solid color-mix(in srgb, var(--tks-top-line, var(--tk-a)) 40%, transparent); }
+html.tks-on.tks-top-banner .mes_tracker .trk-pills .trk-pill:first-child { border-left: 0; }
+html.tks-on.tks-top-banner .mes_tracker .trk-pill strong { font-size: .72em; letter-spacing: .12em; text-transform: uppercase; color: var(--tks-top-label, var(--tk-a)); }
+html.tks-on.tks-top-banner .mes_tracker .trk-present { margin: 8px 0 4px; }
+html.tks-on.tks-top-banner .mes_tracker .trk-present strong { margin-right: 6px; }
+
+/* --- Tiles: separate boxes, a small label over each value --- */
+html.tks-on.tks-top-tiles .mes_tracker .trk-pills { display: grid; grid-template-columns: repeat(auto-fit, minmax(130px, 1fr)); gap: 6px; margin-bottom: 6px; }
+html.tks-on.tks-top-tiles .mes_tracker .trk-present { display: grid; margin-bottom: 6px; }
+html.tks-on.tks-top-tiles .mes_tracker .trk-pill {
+  display: flex;
+  flex-direction: column;
+  padding: 7px 11px;
+  background: var(--tks-top-fill, var(--tk-soft));
+  border: 1px solid var(--tk-ln);
+  border-top: 2px solid var(--tk-a);
+  border-radius: 6px;
+}
+html.tks-on.tks-top-tiles .mes_tracker .trk-pill strong { margin-bottom: 1px; font-size: .7em; letter-spacing: .12em; text-transform: uppercase; color: var(--tks-top-label, var(--tk-mut)); }
+html.tks-on.tks-top-tiles.tks-icons .mes_tracker .trk-pill::before { margin: 0 0 3px; }
+
+/* --- Plain: one line of text, labels muted, dots between --- */
+html.tks-on.tks-top-plain .mes_tracker :is(.trk-pills, .trk-present) { display: flex; flex-wrap: wrap; row-gap: 2px; margin-bottom: 4px; background: var(--tks-top-fill, none); }
+html.tks-on.tks-top-plain .mes_tracker .trk-pill:not(:last-child)::after { content: "\00b7"; margin: 0 .6em; color: var(--tks-top-line, var(--tk-a)); }
+html.tks-on.tks-top-plain .mes_tracker .trk-pill strong { margin-right: 4px; font-weight: 400; color: var(--tks-top-label, var(--tk-mut)); }
+
+/* --- Tags: solid accent tags --- */
+html.tks-on.tks-top-tags .mes_tracker :is(.trk-pills, .trk-present) { display: flex; flex-wrap: wrap; gap: 5px; margin-bottom: 6px; }
+html.tks-on.tks-top-tags .mes_tracker .trk-pill {
+  display: inline-flex;
+  align-items: baseline;
+  max-width: 100%;
+  padding: 3px 10px;
+  color: var(--tks-top-ink, var(--trk-on-accent));
+  background: var(--tks-top-fill, var(--tk-a));
+  border: 1px solid var(--tks-top-line, transparent);
+  border-radius: 4px;
+}
+html.tks-on.tks-top-tags .mes_tracker .trk-pill strong { margin-right: 5px; font-size: .76em; letter-spacing: .08em; text-transform: uppercase; opacity: .8; color: var(--tks-top-label, inherit); }
+html.tks-on.tks-top-tags.tks-icons .mes_tracker .trk-pill::before { color: var(--tks-top-label, inherit); }
+
+/* =====================================================================
+   FOLD BUTTON: the "Tracker" toggle
+   ===================================================================== */
+
+/* --- Ledger: a small-caps label with a turning arrow --- */
+html.tks-on.tks-fold-ledger .mes_tracker summary {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  margin: 2px 0 6px;
+  padding: 0 4px;
+  font-size: .78em;
+  font-weight: 700;
+  letter-spacing: .1em;
+  text-transform: uppercase;
+  color: var(--tks-fold-label, var(--tk-mut));
+  background: var(--tks-fold-fill, none);
+}
+html.tks-on.tks-fold-ledger .mes_tracker summary::before { content: "\25B8"; color: var(--tk-a); transition: transform .15s ease; }
+html.tks-on.tks-fold-ledger .mes_tracker details[open] > summary::before { transform: rotate(90deg); }
+html.tks-on.tks-fold-ledger .mes_tracker summary:hover { color: var(--tk-a); }
+
+/* --- Chips: a rounded button --- */
+html.tks-on.tks-fold-chips .mes_tracker summary {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  margin: 2px 0 8px;
+  padding: 2px 10px;
+  font-size: .85em;
+  color: var(--tks-fold-label, var(--tk-mut));
+  background: var(--tks-fold-fill, transparent);
+  border: 1px solid var(--tk-ln);
+  border-radius: 999px;
+}
+html.tks-on.tks-fold-chips .mes_tracker summary::before { content: "\f0c9"; font-family: "Font Awesome 6 Free"; font-weight: 900; font-size: .85em; }
+html.tks-on.tks-fold-chips .mes_tracker details[open] > summary { color: var(--tk-a); border-color: var(--tk-a); }
+
+/* --- Banner: a label with a rule running to the edge --- */
+html.tks-on.tks-fold-banner .mes_tracker summary {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin: 4px 0 8px;
+  font-size: .76em;
+  font-weight: 700;
+  letter-spacing: .12em;
+  text-transform: uppercase;
+  color: var(--tks-fold-label, var(--tk-mut));
+  background: var(--tks-fold-fill, none);
+}
+html.tks-on.tks-fold-banner .mes_tracker summary::after { content: ""; flex: 1; height: 1px; background: var(--tk-ln); }
+html.tks-on.tks-fold-banner .mes_tracker summary::before { content: "\25B8"; color: var(--tk-a); transition: transform .15s ease; }
+html.tks-on.tks-fold-banner .mes_tracker details[open] > summary::before { transform: rotate(90deg); }
+
+/* --- Bar: a full-width bar, arrow on the right --- */
+html.tks-on.tks-fold-bar .mes_tracker summary {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin: 4px 0 8px;
+  padding: 5px 12px;
+  font-size: .86em;
+  font-weight: 600;
+  color: var(--tks-fold-label, inherit);
+  background: var(--tks-fold-fill, var(--tk-soft));
+  border: 1px solid var(--tk-ln);
+  border-left: 3px solid var(--tk-a);
+  border-radius: 6px;
+}
+html.tks-on.tks-fold-bar .mes_tracker summary::after { content: "\f078"; font-family: "Font Awesome 6 Free"; font-weight: 900; font-size: .8em; color: var(--tk-a); transition: transform .15s ease; }
+html.tks-on.tks-fold-bar .mes_tracker details[open] > summary::after { transform: rotate(180deg); }
+
+/* --- Centred: the label between two rules --- */
+html.tks-on.tks-fold-centered .mes_tracker summary {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin: 6px 0 8px;
+  font-size: .74em;
+  font-weight: 700;
+  letter-spacing: .16em;
+  text-transform: uppercase;
+  color: var(--tks-fold-label, var(--tk-a));
+  background: var(--tks-fold-fill, none);
+}
+html.tks-on.tks-fold-centered .mes_tracker summary::before,
+html.tks-on.tks-fold-centered .mes_tracker summary::after { content: ""; flex: 1; height: 1px; background: var(--tk-ln); }
+html.tks-on.tks-fold-centered .mes_tracker details[open] > summary { opacity: .8; }
+
+/* --- Link: accent text, underlined --- */
+html.tks-on.tks-fold-link .mes_tracker summary {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  margin: 2px 0 6px;
+  font-size: .85em;
+  color: var(--tks-fold-label, var(--tk-a));
+  text-decoration: underline 1px var(--tk-ln);
+  text-underline-offset: .25em;
+  background: var(--tks-fold-fill, none);
+}
+html.tks-on.tks-fold-link .mes_tracker summary::after { content: "\25BE"; transition: transform .15s ease; }
+html.tks-on.tks-fold-link .mes_tracker details[open] > summary::after { transform: rotate(180deg); }
+html.tks-on.tks-fold-link .mes_tracker summary:hover { text-decoration-color: var(--tk-a); }
+
+/* =====================================================================
+   INSIDE: the character cards
+   ===================================================================== */
+
+/* --- Ledger: ruled, no boxes --- */
+html.tks-on.tks-cards-ledger .mes_tracker .mes_tracker_characters { gap: 6px 18px; }
+html.tks-on.tks-cards-ledger .mes_tracker .trk-card { background: var(--tks-cards-fill, none); }
+html.tks-on.tks-cards-ledger .mes_tracker .trk-name { margin-bottom: 3px; padding-bottom: 2px; font-weight: 700; font-variant: small-caps; letter-spacing: .05em; color: var(--tks-cards-name, inherit); border-bottom: 2px solid var(--tk-a); }
+html.tks-on.tks-cards-ledger .mes_tracker .trk-row { padding: 2px 0; border-bottom: 1px dotted var(--tk-ln); }
+html.tks-on.tks-cards-ledger .mes_tracker .trk-k { flex-basis: 70px; color: var(--tks-cards-label, var(--tk-mut)); }
+html.tks-on.tks-cards-ledger .mes_tracker .trk-npc { opacity: .85; }
+html.tks-on.tks-cards-ledger .mes_tracker .trk-npc .trk-name { border-bottom-color: var(--tk-ln); }
+
+/* --- Chips: soft cards with an accent edge --- */
+html.tks-on.tks-cards-chips .mes_tracker .trk-card {
+  padding: 8px 12px;
+  background: var(--tks-cards-fill, var(--tk-soft));
+  border: 1px solid var(--tk-ln);
+  border-left: 3px solid var(--tk-a);
+  border-radius: 8px;
+}
+html.tks-on.tks-cards-chips .mes_tracker .trk-name { margin-bottom: 4px; font-weight: 700; color: var(--tks-cards-name, var(--tk-a)); }
+html.tks-on.tks-cards-chips .mes_tracker .trk-k { color: var(--tks-cards-label, var(--tk-mut)); }
+html.tks-on.tks-cards-chips .mes_tracker .trk-npc { border-left-color: var(--tk-ln); }
+html.tks-on.tks-cards-chips .mes_tracker .trk-npc .trk-name { color: var(--tks-cards-name, inherit); opacity: .8; }
+
+/* --- Banner: cards with a header band in the rail's colours --- */
+html.tks-on.tks-cards-banner .mes_tracker .trk-card { overflow: hidden; background: var(--tks-cards-fill, none); border: 1px solid var(--tk-ln); border-radius: 6px; }
+html.tks-on.tks-cards-banner .mes_tracker .trk-name { padding: 4px 10px; font-weight: 700; letter-spacing: .04em; color: var(--tks-cards-name, var(--trk-band-text)); background: var(--trk-band); border-bottom: 2px solid var(--tk-a); }
+html.tks-on.tks-cards-banner .mes_tracker .trk-row { padding: 3px 10px; }
+html.tks-on.tks-cards-banner .mes_tracker .trk-row:nth-child(odd) { background: var(--tk-soft); }
+html.tks-on.tks-cards-banner .mes_tracker .trk-k { color: var(--tks-cards-label, var(--tk-mut)); }
+html.tks-on.tks-cards-banner .mes_tracker .trk-npc .trk-name { color: var(--tks-cards-name, inherit); background: var(--tk-soft); border-bottom-color: var(--tk-ln); }
+
+/* --- Outline: drawn cards, no fill --- */
+html.tks-on.tks-cards-outline .mes_tracker .trk-card {
+  padding: 8px 12px;
+  background: var(--tks-cards-fill, transparent);
+  border: 1px solid var(--tks-cards-line, var(--tk-a));
+  border-radius: 8px;
+}
+html.tks-on.tks-cards-outline .mes_tracker .trk-name { margin-bottom: 4px; font-weight: 700; color: var(--tks-cards-name, var(--tk-a)); }
+html.tks-on.tks-cards-outline .mes_tracker .trk-k { color: var(--tks-cards-label, var(--tk-mut)); }
+html.tks-on.tks-cards-outline .mes_tracker .trk-npc { border-style: dashed; border-color: var(--tk-ln); }
+
+/* --- Stacked: each label sits over its value --- */
+html.tks-on.tks-cards-stacked .mes_tracker .trk-card { padding: 9px 12px; background: var(--tks-cards-fill, var(--tk-soft)); border: 1px solid var(--tk-ln); border-radius: 8px; }
+html.tks-on.tks-cards-stacked .mes_tracker .trk-name { margin-bottom: 6px; font-size: 1.05em; font-weight: 700; color: var(--tks-cards-name, var(--tk-a)); }
+html.tks-on.tks-cards-stacked .mes_tracker .trk-row { display: flex; flex-direction: column; gap: 0; margin-bottom: 5px; }
+html.tks-on.tks-cards-stacked .mes_tracker .trk-row:last-child { margin-bottom: 0; }
+html.tks-on.tks-cards-stacked .mes_tracker .trk-k { flex: none; font-size: .72em; font-weight: 700; letter-spacing: .1em; text-transform: uppercase; color: var(--tks-cards-label, var(--tk-mut)); }
+html.tks-on.tks-cards-stacked .mes_tracker .trk-npc { opacity: .85; }
+
+/* --- Compact: one dense list, each card a paragraph --- */
+html.tks-on.tks-cards-compact .mes_tracker .mes_tracker_characters { grid-template-columns: 1fr; gap: 4px; }
+html.tks-on.tks-cards-compact .mes_tracker .trk-card { padding: 3px 0 3px 10px; background: var(--tks-cards-fill, none); border-left: 2px solid var(--tk-a); }
+html.tks-on.tks-cards-compact .mes_tracker .trk-card > * { display: inline; }
+html.tks-on.tks-cards-compact .mes_tracker .trk-name { margin-right: 6px; font-weight: 700; color: var(--tks-cards-name, var(--tk-a)); }
+html.tks-on.tks-cards-compact .mes_tracker .trk-name::after { content: " \2014"; font-weight: 400; color: var(--tk-mut); }
+html.tks-on.tks-cards-compact .mes_tracker .trk-row { display: inline; }
+html.tks-on.tks-cards-compact .mes_tracker .trk-row:not(:last-child)::after { content: "; "; color: var(--tk-mut); }
+html.tks-on.tks-cards-compact .mes_tracker :is(.trk-k, .trk-v) { display: inline; }
+html.tks-on.tks-cards-compact .mes_tracker .trk-k { margin-right: 3px; color: var(--tks-cards-label, var(--tk-mut)); }
+html.tks-on.tks-cards-compact .mes_tracker .trk-npc { border-left-color: var(--tk-ln); opacity: .85; }
+
+/* --- Framed: a double rule above and below, name centred in small capitals --- */
+html.tks-on.tks-cards-framed .mes_tracker .trk-card {
+  padding: 6px 12px 8px;
+  background: var(--tks-cards-fill, none);
+  border-top: 3px double var(--tk-a);
+  border-bottom: 3px double var(--tk-a);
+}
+html.tks-on.tks-cards-framed .mes_tracker .trk-name { margin-bottom: 5px; text-align: center; font-weight: 700; font-variant: small-caps; letter-spacing: .12em; color: var(--tks-cards-name, var(--tk-a)); }
+html.tks-on.tks-cards-framed .mes_tracker .trk-k { color: var(--tks-cards-label, var(--tk-mut)); font-style: italic; }
+html.tks-on.tks-cards-framed .mes_tracker .trk-npc { border-color: var(--tk-ln); }
+
+/* =====================================================================
+   MORE STYLES (1.2): Scroll, Terminal, Frost, Storybook, Table, Timeline,
+   Ticker, Dossier, Game HUD, Index cards, Neon. Each has a top line, a fold
+   button and cards; mix them like the others.
+   ===================================================================== */
+
+/* shared pieces */
+html.tks-on .mes_tracker {
+  --tks-story-font: "Lora", "EB Garamond", Georgia, "Times New Roman", serif;
+  --tks-type-font: "Courier Prime", "Courier New", Courier, monospace;
+  --tks-mono-font: "JetBrains Mono", ui-monospace, Consolas, "Courier New", monospace;
+  --tks-dot-fill: var(--trk-band);
+  --tks-paper: #efe3c6;
+  --tks-paper-ink: #3a2a16;
+  --tks-paper-line: rgb(120 80 30 / .35);
+}
+html.tks-on.lrt-look-asgard .mes_tracker { --tks-story-font: var(--lrt-font-head, "Cinzel", Georgia, serif); --tks-dot-fill: var(--vr-parch, #f3e9d2); }
+
+/* ---------------------------------------------------------------- SCROLL */
+html.tks-on.tks-top-scroll .mes_tracker :is(.trk-pills, .trk-present) {
+  display: flex; flex-wrap: wrap; justify-content: center; row-gap: 2px;
+  font-family: var(--tks-story-font); text-align: center;
+}
+html.tks-on.tks-top-scroll .mes_tracker .trk-pills { padding: 2px 0 4px; }
+html.tks-on.tks-top-scroll .mes_tracker .trk-pill:not(:last-child)::after { content: "\2726"; margin: 0 .7em; font-size: .7em; color: var(--tks-top-line, var(--tk-a)); }
+html.tks-on.tks-top-scroll .mes_tracker .trk-pill strong { margin-right: 4px; font-variant: small-caps; font-weight: 600; letter-spacing: .06em; color: var(--tks-top-label, var(--tk-a)); }
+html.tks-on.tks-top-scroll .mes_tracker .trk-present { font-style: italic; opacity: .9; margin-bottom: 2px; }
+
+html.tks-on.tks-fold-scroll .mes_tracker summary {
+  display: flex; align-items: center; justify-content: center; gap: 10px;
+  margin: 6px 0 8px; font-family: var(--tks-story-font); font-variant: small-caps; letter-spacing: .1em;
+  color: var(--tks-fold-label, var(--tk-mut));
+}
+/* a small wax seal */
+html.tks-on.tks-fold-scroll .mes_tracker summary::before {
+  content: "\2726";
+  display: grid; place-items: center; width: 22px; height: 22px; flex: none;
+  font-size: .7em; color: rgb(255 240 220 / .9);
+  background: radial-gradient(circle at 35% 30%, color-mix(in srgb, var(--tks-fold-accent, #a8322d) 80%, #fff), var(--tks-fold-accent, #a8322d) 60%, color-mix(in srgb, var(--tks-fold-accent, #a8322d) 70%, #000));
+  border-radius: 50% 46% 52% 48% !important;
+  box-shadow: 0 1px 2px rgb(0 0 0 / .35);
+  transition: transform .2s ease;
+}
+html.tks-on.tks-fold-scroll .mes_tracker details[open] > summary::before { transform: rotate(-20deg); }
+html.tks-on.tks-fold-scroll .mes_tracker summary:hover { color: var(--tk-a); }
+
+html.tks-on.tks-cards-scroll .mes_tracker .trk-card {
+  padding: 10px 14px 12px;
+  font-family: var(--tks-story-font);
+  color: var(--tks-cards-ink, var(--tks-paper-ink));
+  background: var(--tks-cards-fill, linear-gradient(170deg, color-mix(in srgb, var(--tks-paper) 100%, #fff 0%), color-mix(in srgb, var(--tks-paper) 88%, #b08850)));
+  border: 1px solid var(--tks-cards-line, var(--tks-paper-line));
+  border-radius: 3px 5px 4px 6px;
+  box-shadow: inset 0 0 22px rgb(120 80 30 / .22), 0 2px 6px rgb(0 0 0 / .25);
+}
+html.tks-on.tks-cards-scroll .mes_tracker .trk-name { margin-bottom: 5px; padding-bottom: 3px; font-variant: small-caps; font-weight: 700; letter-spacing: .06em; font-size: 1.08em; color: var(--tks-cards-name, #6b3f12); border-bottom: 1px solid var(--tks-paper-line); }
+html.tks-on.tks-cards-scroll .mes_tracker .trk-k { font-style: italic; color: var(--tks-cards-label, #7a5a32); }
+html.tks-on.tks-cards-scroll .mes_tracker .trk-npc { opacity: .88; }
+
+/* -------------------------------------------------------------- TERMINAL */
+html.tks-on.tks-top-terminal .mes_tracker :is(.trk-pills, .trk-present) {
+  display: flex; flex-wrap: wrap; row-gap: 2px;
+  font-family: var(--tks-mono-font); font-size: .92em;
+}
+html.tks-on.tks-top-terminal .mes_tracker .trk-pills::before { content: ">"; margin-right: .6em; color: var(--tk-a); }
+html.tks-on.tks-top-terminal .mes_tracker .trk-pill:not(:last-child)::after { content: "\2502"; margin: 0 .7em; color: var(--tks-top-line, var(--tk-ln)); }
+html.tks-on.tks-top-terminal .mes_tracker .trk-pill strong { margin-right: .4em; font-weight: 400; text-transform: uppercase; letter-spacing: .06em; color: var(--tks-top-label, var(--tk-a)); }
+html.tks-on.tks-top-terminal .mes_tracker .trk-present { margin: 2px 0 4px 1.3em; }
+
+html.tks-on.tks-fold-terminal .mes_tracker summary {
+  display: inline-flex; align-items: center; gap: .5em; margin: 4px 0 8px;
+  font-family: var(--tks-mono-font); font-size: .9em; text-transform: lowercase;
+  color: var(--tks-fold-label, var(--tk-a));
+}
+html.tks-on.tks-fold-terminal .mes_tracker summary::before { content: ">"; }
+html.tks-on.tks-fold-terminal .mes_tracker summary::after { content: "_"; animation: tks-blink 1.1s steps(1) infinite; }
+html.tks-on.tks-fold-terminal .mes_tracker details[open] > summary::after { content: ""; animation: none; }
+@keyframes tks-blink { 50% { opacity: 0; } }
+@media (prefers-reduced-motion: reduce) { html.tks-on.tks-fold-terminal .mes_tracker summary::after { animation: none; } }
+
+html.tks-on.tks-cards-terminal .mes_tracker .trk-card {
+  padding: 8px 12px; font-family: var(--tks-mono-font); font-size: .92em;
+  background: var(--tks-cards-fill, color-mix(in srgb, var(--tk-a) 5%, transparent));
+  border: 1px solid var(--tks-cards-line, color-mix(in srgb, var(--tk-a) 30%, transparent));
+  border-left: 3px solid var(--tk-a);
+}
+html.tks-on.tks-cards-terminal .mes_tracker .trk-name { margin-bottom: 5px; text-transform: uppercase; letter-spacing: .1em; color: var(--tks-cards-name, var(--tk-a)); }
+html.tks-on.tks-cards-terminal .mes_tracker .trk-name::before { content: "\25A0  "; white-space: pre; }
+html.tks-on.tks-cards-terminal .mes_tracker .trk-k { text-transform: uppercase; font-size: .85em; letter-spacing: .05em; color: var(--tks-cards-label, var(--tk-mut)); }
+html.tks-on.tks-cards-terminal .mes_tracker .trk-npc { border-left-style: dotted; }
+
+/* ----------------------------------------------------------------- FROST */
+html.tks-on.tks-top-frost .mes_tracker :is(.trk-pills, .trk-present) { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 6px; }
+html.tks-on.tks-top-frost .mes_tracker .trk-pill {
+  display: inline-flex; align-items: baseline; max-width: 100%; padding: 4px 12px;
+  background: var(--tks-top-fill, color-mix(in srgb, currentColor 7%, transparent));
+  border: 1px solid var(--tks-top-line, color-mix(in srgb, currentColor 14%, transparent));
+  border-radius: 14px;
+  box-shadow: inset 0 1px 0 color-mix(in srgb, #fff 10%, transparent);
+}
+html.tks-on.tks-top-frost .mes_tracker .trk-pill strong { margin-right: 5px; font-weight: 500; color: var(--tks-top-label, var(--tk-mut)); }
+
+html.tks-on.tks-fold-frost .mes_tracker summary {
+  display: inline-flex; align-items: center; gap: 8px; margin: 2px 0 8px; padding: 4px 14px;
+  font-size: .85em; color: var(--tks-fold-label, var(--tk-mut));
+  background: var(--tks-fold-fill, color-mix(in srgb, currentColor 7%, transparent));
+  border: 1px solid color-mix(in srgb, currentColor 14%, transparent);
+  border-radius: 999px;
+}
+html.tks-on.tks-fold-frost .mes_tracker summary::after { content: "\f078"; font-family: "Font Awesome 6 Free"; font-weight: 900; font-size: .75em; transition: transform .15s ease; }
+html.tks-on.tks-fold-frost .mes_tracker details[open] > summary::after { transform: rotate(180deg); }
+html.tks-on.tks-fold-frost .mes_tracker summary:hover { color: var(--tk-a); }
+
+html.tks-on.tks-cards-frost .mes_tracker .trk-card {
+  padding: 10px 14px;
+  background: var(--tks-cards-fill, linear-gradient(160deg, color-mix(in srgb, currentColor 9%, transparent), color-mix(in srgb, currentColor 3%, transparent)));
+  border: 1px solid var(--tks-cards-line, color-mix(in srgb, currentColor 13%, transparent));
+  border-radius: 16px;
+  box-shadow: inset 0 1px 0 color-mix(in srgb, #fff 10%, transparent), 0 8px 22px rgb(0 0 0 / .18);
+}
+html.tks-on.tks-cards-frost .mes_tracker .trk-name { margin-bottom: 5px; font-weight: 600; color: var(--tks-cards-name, var(--tk-a)); }
+html.tks-on.tks-cards-frost .mes_tracker .trk-k { color: var(--tks-cards-label, var(--tk-mut)); }
+html.tks-on.tks-cards-frost .mes_tracker .trk-npc { opacity: .82; }
+
+/* ------------------------------------------------------------- STORYBOOK */
+html.tks-on.tks-top-story .mes_tracker :is(.trk-pills, .trk-present) {
+  display: block; text-align: center;
+  font-family: var(--tks-story-font); font-style: italic; font-variant: small-caps; letter-spacing: .03em;
+}
+html.tks-on.tks-top-story .mes_tracker .trk-pills { padding-top: 2px; }
+html.tks-on.tks-top-story .mes_tracker .trk-pill { display: inline; }
+html.tks-on.tks-top-story .mes_tracker .trk-pill strong,
+html.tks-on.tks-top-story.tks-icons .mes_tracker .trk-pill::before { display: none !important; }
+/* "— 15 minutes later —" above the sentence */
+html.tks-on.tks-top-story .mes_tracker .trk-pills .trk-pill:first-child { display: block; margin-bottom: 2px; font-size: .78em; letter-spacing: .14em; color: var(--tks-top-label, var(--tk-a)); }
+html.tks-on.tks-top-story .mes_tracker .trk-pills .trk-pill:first-child::after { content: " later\2002\2014"; }
+html.tks-on.tks-top-story .mes_tracker .trk-pills .trk-pill:first-child::before { display: inline !important; content: "\2014\2002" !important; margin: 0 !important; font-family: inherit !important; font-weight: inherit !important; color: inherit !important; }
+html.tks-on.tks-top-story .mes_tracker .trk-pills .trk-pill:not(:first-child, :last-child)::after { content: ". "; }
+html.tks-on.tks-top-story .mes_tracker .trk-pills .trk-pill:last-child:not(:first-child)::after { content: "."; }
+html.tks-on.tks-top-story .mes_tracker .trk-present { margin-top: 1px; font-size: .92em; opacity: .85; }
+html.tks-on.tks-top-story .mes_tracker .trk-present .trk-pill::before { display: inline !important; content: "With " !important; font-family: inherit !important; font-weight: inherit !important; margin: 0 !important; color: inherit !important; }
+html.tks-on.tks-top-story .mes_tracker .trk-present .trk-pill::after { content: "."; }
+
+html.tks-on.tks-fold-story .mes_tracker summary {
+  display: flex; align-items: center; justify-content: center; gap: 12px; margin: 8px 0 4px;
+  font-family: var(--tks-story-font); font-variant: small-caps; letter-spacing: .12em;
+  color: var(--tks-fold-label, var(--tk-mut));
+}
+html.tks-on.tks-fold-story .mes_tracker summary::before { content: "\2766"; color: var(--tk-a); transform: scaleX(-1); }
+html.tks-on.tks-fold-story .mes_tracker summary::after { content: "\2766"; color: var(--tk-a); }
+html.tks-on.tks-fold-story .mes_tracker summary:hover { color: var(--tk-a); }
+
+html.tks-on.tks-cards-story .mes_tracker .mes_tracker_characters { gap: 14px 28px; padding-top: 6px; }
+html.tks-on.tks-cards-story .mes_tracker .trk-card { font-family: var(--tks-story-font); background: var(--tks-cards-fill, none); }
+html.tks-on.tks-cards-story .mes_tracker .trk-name { margin-bottom: 5px; padding-bottom: 3px; font-variant: small-caps; font-size: 1.12em; letter-spacing: .06em; color: var(--tks-cards-name, var(--tk-a)); border-bottom: 1px solid var(--tk-ln); }
+html.tks-on.tks-cards-story .mes_tracker .trk-row { display: block; margin: 0 0 3px; line-height: 1.5; }
+html.tks-on.tks-cards-story .mes_tracker .trk-k { margin-right: .3em; font-style: italic; font-variant: small-caps; letter-spacing: .04em; color: var(--tks-cards-label, var(--tk-mut)); }
+html.tks-on.tks-cards-story .mes_tracker .trk-npc .trk-name { font-size: 1em; opacity: .85; }
+
+/* ----------------------------------------------------------------- TABLE */
+/* top line: a two-row table, labels over values */
+html.tks-on.tks-top-table .mes_tracker .trk-pills {
+  display: grid; grid-template-columns: repeat(auto-fit, minmax(110px, 1fr));
+  margin-bottom: 6px; overflow: hidden;
+  border: 1px solid var(--tks-top-line, var(--tk-ln)); border-radius: 6px;
+  background: var(--tks-top-fill, none);
+}
+html.tks-on.tks-top-table .mes_tracker .trk-pills .trk-pill { display: flex; flex-direction: column; border-left: 1px solid var(--tks-top-line, var(--tk-ln)); }
+html.tks-on.tks-top-table .mes_tracker .trk-pills .trk-pill:first-child { border-left: 0; }
+html.tks-on.tks-top-table .mes_tracker .trk-pills .trk-pill strong {
+  display: block; padding: 3px 10px; font-size: .7em; font-weight: 700; letter-spacing: .1em; text-transform: uppercase;
+  color: var(--tks-top-label, var(--tk-a)); background: var(--tk-soft); border-bottom: 1px solid var(--tks-top-line, var(--tk-ln));
+}
+html.tks-on.tks-top-table .mes_tracker .trk-pills .trk-pill { padding: 0 10px 5px; }
+html.tks-on.tks-top-table .mes_tracker .trk-pills .trk-pill strong { margin: 0 -10px 4px; }
+html.tks-on.tks-top-table.tks-icons .mes_tracker .trk-pills .trk-pill::before { margin: 4px 0 2px; }
+html.tks-on.tks-top-table .mes_tracker .trk-present { margin-bottom: 6px; }
+html.tks-on.tks-top-table .mes_tracker .trk-present strong { margin-right: 6px; color: var(--tks-top-label, var(--tk-a)); }
+
+html.tks-on.tks-fold-table .mes_tracker summary {
+  display: flex; align-items: center; gap: 8px; margin: 4px 0 6px; padding: 4px 10px;
+  font-size: .78em; font-weight: 700; letter-spacing: .1em; text-transform: uppercase;
+  color: var(--tks-fold-label, var(--tk-mut)); background: var(--tks-fold-fill, var(--tk-soft));
+  border: 1px solid var(--tk-ln); border-radius: 6px;
+}
+html.tks-on.tks-fold-table .mes_tracker summary::before { content: "\f0ce"; font-family: "Font Awesome 6 Free"; font-weight: 900; color: var(--tk-a); }
+html.tks-on.tks-fold-table .mes_tracker details[open] > summary { border-radius: 6px 6px 0 0; margin-bottom: 0; border-bottom-color: transparent; }
+
+/* inside: characters are columns, fields line up as rows */
+html.tks-on.tks-cards-table .mes_tracker .mes_tracker_characters {
+  grid-template-columns: none !important;
+  grid-auto-flow: column;
+  grid-auto-columns: minmax(150px, 1fr);
+  grid-template-rows: repeat(12, auto);
+  gap: 0;
+  overflow-x: auto;
+  border: 1px solid var(--tks-cards-line, var(--tk-ln));
+  border-radius: 0 0 6px 6px;
+}
+html.tks-on.tks-cards-table .mes_tracker .trk-card {
+  display: grid; grid-row: 1 / span 12; grid-template-rows: subgrid;
+  background: var(--tks-cards-fill, none);
+  border-left: 1px solid var(--tks-cards-line, var(--tk-ln));
+}
+html.tks-on.tks-cards-table .mes_tracker .trk-card:first-child { border-left: 0; }
+html.tks-on.tks-cards-table .mes_tracker .trk-name { padding: 5px 10px; font-weight: 700; color: var(--tks-cards-name, var(--tk-a)); background: var(--tk-soft); border-bottom: 2px solid var(--tk-a); }
+html.tks-on.tks-cards-table .mes_tracker .trk-row { display: flex; flex-direction: column; gap: 0; padding: 4px 10px; border-bottom: 1px solid var(--tk-ln); }
+html.tks-on.tks-cards-table .mes_tracker .trk-row:nth-child(odd) { background: var(--tk-soft); }
+html.tks-on.tks-cards-table .mes_tracker .trk-k { flex: none; font-size: .7em; letter-spacing: .08em; text-transform: uppercase; color: var(--tks-cards-label, var(--tk-mut)); }
+html.tks-on.tks-cards-table .mes_tracker .trk-npc { opacity: .85; }
+html.tks-on.tks-cards-table .mes_tracker .trk-npc .trk-name { color: var(--tks-cards-name, inherit); border-bottom-color: var(--tk-ln); }
+
+/* -------------------------------------------------------------- TIMELINE */
+html.tks-on.tks-top-timeline .mes_tracker .trk-pills { position: relative; display: flex; margin: 2px 0 8px; padding-top: 16px; }
+html.tks-on.tks-top-timeline .mes_tracker .trk-pills::before {
+  content: ""; position: absolute; top: 6px; left: 6px; right: 6px; height: 2px; border-radius: 2px;
+  background: linear-gradient(90deg, var(--tk-a), color-mix(in srgb, var(--tk-a) 25%, transparent));
+}
+html.tks-on.tks-top-timeline .mes_tracker .trk-pills .trk-pill { position: relative; flex: 1 1 0; min-width: 0; display: flex; flex-direction: column; padding-right: 10px; }
+html.tks-on.tks-top-timeline .mes_tracker .trk-pills .trk-pill::after {
+  content: ""; position: absolute; top: -15px; left: 0; width: 10px; height: 10px; box-sizing: border-box;
+  border-radius: 50% !important; background: var(--tks-top-fill, var(--tks-dot-fill)); border: 2px solid var(--tk-a);
+}
+html.tks-on.tks-top-timeline .mes_tracker .trk-pills .trk-pill:first-child::after { background: var(--tk-a); }
+html.tks-on.tks-top-timeline .mes_tracker .trk-pill strong { font-size: .7em; font-weight: 700; letter-spacing: .12em; text-transform: uppercase; color: var(--tks-top-label, var(--tk-a)); }
+html.tks-on.tks-top-timeline .mes_tracker .trk-present { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 4px; }
+html.tks-on.tks-top-timeline .mes_tracker .trk-present .trk-pill strong { margin-right: 6px; }
+/* narrow screens: the track runs down the side instead */
+@media (max-width: 600px) {
+  html.tks-on.tks-top-timeline .mes_tracker .trk-pills { flex-direction: column; gap: 6px; padding: 0 0 0 18px; }
+  html.tks-on.tks-top-timeline .mes_tracker .trk-pills::before { top: 4px; bottom: 4px; left: 4px; right: auto; width: 2px; height: auto; background: linear-gradient(180deg, var(--tk-a), color-mix(in srgb, var(--tk-a) 25%, transparent)); }
+  html.tks-on.tks-top-timeline .mes_tracker .trk-pills .trk-pill::after { top: .3em; left: -18px; }
+}
+
+html.tks-on.tks-fold-timeline .mes_tracker summary {
+  display: flex; align-items: center; gap: 10px; margin: 6px 0 4px;
+  font-size: .82em; font-weight: 600; letter-spacing: .1em; text-transform: uppercase;
+  color: var(--tks-fold-label, var(--tk-mut));
+}
+html.tks-on.tks-fold-timeline .mes_tracker summary::before {
+  content: "\f078"; display: grid; place-items: center; width: 20px; height: 20px; flex: none;
+  font-family: "Font Awesome 6 Free"; font-weight: 900; font-size: .75em; color: var(--tk-a);
+  background: var(--tks-fold-fill, transparent); border: 2px solid var(--tk-a); border-radius: 50% !important;
+  transition: transform .15s ease;
+}
+html.tks-on.tks-fold-timeline .mes_tracker details[open] > summary::before { transform: rotate(180deg); }
+html.tks-on.tks-fold-timeline .mes_tracker summary::after { content: ""; flex: 1; height: 1px; background: var(--tk-ln); }
+html.tks-on.tks-fold-timeline .mes_tracker summary:hover { color: var(--tk-a); }
+
+html.tks-on.tks-cards-timeline .mes_tracker .mes_tracker_characters { gap: 10px 18px; padding-top: 4px; }
+html.tks-on.tks-cards-timeline .mes_tracker .trk-card {
+  position: relative; padding: 2px 0 4px 16px; background: var(--tks-cards-fill, none);
+  border-left: 2px solid color-mix(in srgb, var(--tk-a) 45%, transparent);
+}
+html.tks-on.tks-cards-timeline .mes_tracker .trk-name { position: relative; margin-bottom: 4px; font-weight: 700; color: var(--tks-cards-name, inherit); }
+html.tks-on.tks-cards-timeline .mes_tracker .trk-name::before {
+  content: ""; position: absolute; left: -22px; top: .35em; width: 10px; height: 10px; box-sizing: border-box;
+  border-radius: 50% !important; background: var(--tk-a); box-shadow: 0 0 0 3px var(--tks-dot-fill);
+}
+html.tks-on.tks-cards-timeline .mes_tracker .trk-k { padding-top: .15em; font-size: .78em; letter-spacing: .08em; text-transform: uppercase; color: var(--tks-cards-label, var(--tk-mut)); }
+html.tks-on.tks-cards-timeline .mes_tracker .trk-npc { border-left-style: dashed; }
+html.tks-on.tks-cards-timeline .mes_tracker .trk-npc .trk-name::before { background: var(--tks-dot-fill); border: 2px solid var(--tk-a); }
+
+/* ---------------------------------------------------------------- TICKER */
+/* everything on one slim line; the fold button sits at its end */
+html.tks-on.tks-top-ticker .mes_tracker .tracker_default_mes_template { position: relative; }
+html.tks-on.tks-top-ticker .mes_tracker :is(.trk-pills, .trk-present) { display: inline; }
+html.tks-on.tks-top-ticker .mes_tracker .trk-pills { margin-right: .2em; }
+html.tks-on.tks-top-ticker .mes_tracker .trk-pill { white-space: nowrap; }
+html.tks-on.tks-top-ticker .mes_tracker .trk-pills .trk-pill::after,
+html.tks-on.tks-top-ticker .mes_tracker .trk-present .trk-pill:not(:last-child)::after { content: "\00b7"; margin: 0 .55em; color: var(--tks-top-line, var(--tk-a)); }
+html.tks-on.tks-top-ticker .mes_tracker .trk-pills:last-child .trk-pill:last-child::after,
+html.tks-on.tks-top-ticker.tks-nopresent .mes_tracker .trk-pills .trk-pill:last-child::after { content: none; }
+html.tks-on.tks-top-ticker .mes_tracker .trk-pill strong { margin-right: 4px; font-weight: 400; color: var(--tks-top-label, var(--tk-mut)); }
+html.tks-on.tks-top-ticker .mes_tracker .tracker_default_mes_template > :is(.trk-pills, .trk-present) { font-size: .95em; }
+/* the line is a single row with room for the fold button */
+html.tks-on.tks-top-ticker .mes_tracker .tracker_default_mes_template { padding-right: 7.5em; }
+html.tks-on.tks-top-ticker .mes_tracker .tracker_default_mes_template > details { margin-right: -7.5em; }
+html.tks-on.tks-top-ticker .mes_tracker .tracker_default_mes_template > details > summary { position: absolute; top: 0; right: 0; }
+html.tks-on.tks-top-ticker .mes_tracker .tracker_default_mes_template > details[open] { margin-top: 6px; }
+
+html.tks-on.tks-fold-ticker .mes_tracker summary {
+  display: inline-flex; align-items: center; gap: 5px; margin: 0 0 4px;
+  font-size: .8em; color: var(--tks-fold-label, var(--tk-a)); white-space: nowrap;
+}
+html.tks-on.tks-fold-ticker .mes_tracker summary::after { content: "\25BE"; transition: transform .15s ease; }
+html.tks-on.tks-fold-ticker .mes_tracker details[open] > summary::after { transform: rotate(180deg); }
+
+html.tks-on.tks-cards-ticker .mes_tracker .mes_tracker_characters { grid-template-columns: 1fr; gap: 3px; }
+html.tks-on.tks-cards-ticker .mes_tracker .trk-card { display: block; background: var(--tks-cards-fill, none); font-size: .95em; }
+html.tks-on.tks-cards-ticker .mes_tracker .trk-card > *, html.tks-on.tks-cards-ticker .mes_tracker :is(.trk-row, .trk-k, .trk-v) { display: inline; }
+html.tks-on.tks-cards-ticker .mes_tracker .trk-name { margin-right: .5em; font-weight: 700; color: var(--tks-cards-name, var(--tk-a)); }
+html.tks-on.tks-cards-ticker .mes_tracker .trk-row:not(:last-child)::after { content: "\00b7"; margin: 0 .5em; color: var(--tk-mut); }
+html.tks-on.tks-cards-ticker .mes_tracker .trk-k { margin-right: 3px; color: var(--tks-cards-label, var(--tk-mut)); }
+html.tks-on.tks-cards-ticker .mes_tracker .trk-npc { opacity: .8; }
+
+/* --------------------------------------------------------------- DOSSIER */
+html.tks-on.tks-top-dossier .mes_tracker :is(.trk-pills, .trk-present) { display: flex; flex-wrap: wrap; gap: 4px 14px; font-family: var(--tks-type-font); }
+html.tks-on.tks-top-dossier .mes_tracker .trk-pills { padding-bottom: 5px; margin-bottom: 4px; border-bottom: 1px dashed var(--tks-top-line, var(--tk-ln)); }
+html.tks-on.tks-top-dossier .mes_tracker .trk-pill strong {
+  display: inline-block; margin-right: 6px; padding: 0 4px; transform: rotate(-1.5deg);
+  font-size: .72em; font-weight: 700; letter-spacing: .14em; text-transform: uppercase;
+  color: var(--tks-top-label, #a33a2c); border: 1.5px solid currentColor; border-radius: 2px; opacity: .9;
+}
+html.tks-on.tks-top-dossier .mes_tracker .trk-present { margin-bottom: 4px; }
+
+/* fold: a manila folder tab */
+html.tks-on.tks-fold-dossier .mes_tracker summary {
+  display: inline-flex; align-items: center; gap: 8px; margin: 6px 0 0; padding: 4px 16px 3px;
+  font-family: var(--tks-type-font); font-size: .82em; font-weight: 700; letter-spacing: .14em; text-transform: uppercase;
+  color: var(--tks-fold-label, #4a3b1d);
+  background: var(--tks-fold-fill, #d9bf86);
+  border-radius: 7px 7px 0 0;
+  clip-path: polygon(0 100%, 6% 0, 94% 0, 100% 100%);
+}
+html.tks-on.tks-fold-dossier .mes_tracker details:not([open]) > summary { margin-bottom: 6px; border-radius: 7px; clip-path: none; }
+html.tks-on.tks-fold-dossier .mes_tracker details[open] > .mes_tracker_characters { padding: 10px; background: var(--tks-fold-fill, #d9bf86); border-radius: 0 6px 6px 6px; }
+
+html.tks-on.tks-cards-dossier .mes_tracker .trk-card {
+  position: relative; padding: 12px 14px 10px;
+  font-family: var(--tks-type-font);
+  color: var(--tks-cards-ink, #2a241a);
+  background: var(--tks-cards-fill, #f7f2e5);
+  border: 1px solid var(--tks-cards-line, rgb(60 45 20 / .25));
+  box-shadow: 0 2px 5px rgb(0 0 0 / .2);
+}
+/* a paper clip */
+html.tks-on.tks-cards-dossier .mes_tracker .trk-card::before {
+  content: ""; position: absolute; top: -9px; right: 18px; width: 9px; height: 26px;
+  border: 2px solid #8b8f96; border-radius: 6px !important; transform: rotate(8deg);
+}
+html.tks-on.tks-cards-dossier .mes_tracker .trk-name { margin-bottom: 6px; font-weight: 700; text-transform: uppercase; letter-spacing: .12em; color: var(--tks-cards-name, #2a241a); border-bottom: 1px solid rgb(60 45 20 / .3); }
+html.tks-on.tks-cards-dossier .mes_tracker .trk-k { font-size: .76em; font-weight: 700; letter-spacing: .1em; text-transform: uppercase; color: var(--tks-cards-label, #a33a2c); padding-top: .15em; }
+html.tks-on.tks-cards-dossier .mes_tracker .trk-npc { opacity: .88; }
+
+/* -------------------------------------------------------------- GAME HUD */
+html.tks-on.tks-top-hud .mes_tracker .trk-pills { display: grid; grid-template-columns: repeat(auto-fit, minmax(120px, 1fr)); gap: 6px; margin-bottom: 6px; }
+html.tks-on.tks-top-hud .mes_tracker .trk-pills .trk-pill {
+  display: flex; flex-direction: column; padding: 6px 12px 7px;
+  background: var(--tks-top-fill, linear-gradient(180deg, color-mix(in srgb, var(--tk-a) 16%, var(--trk-band)), var(--trk-band)));
+  color: var(--tks-top-ink, var(--trk-band-text));
+  border: 1px solid color-mix(in srgb, var(--tk-a) 55%, transparent);
+  clip-path: polygon(8px 0, 100% 0, 100% calc(100% - 8px), calc(100% - 8px) 100%, 0 100%, 0 8px);
+}
+html.tks-on.tks-top-hud .mes_tracker .trk-pill strong { font-size: .68em; font-weight: 800; letter-spacing: .14em; text-transform: uppercase; color: var(--tks-top-label, var(--tk-a)); }
+html.tks-on.tks-top-hud.tks-icons .mes_tracker .trk-pills .trk-pill::before { margin: 0 0 2px; }
+html.tks-on.tks-top-hud .mes_tracker .trk-present { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 6px; }
+html.tks-on.tks-top-hud .mes_tracker .trk-present strong { margin-right: 6px; color: var(--tks-top-label, var(--tk-a)); text-transform: uppercase; font-size: .75em; letter-spacing: .1em; }
+
+html.tks-on.tks-fold-hud .mes_tracker summary {
+  display: inline-flex; align-items: center; gap: 8px; margin: 2px 0 8px; padding: 4px 16px;
+  font-size: .8em; font-weight: 800; letter-spacing: .14em; text-transform: uppercase;
+  color: var(--tks-fold-label, var(--trk-on-accent)); background: var(--tks-fold-fill, var(--tk-a));
+  clip-path: polygon(8px 0, 100% 0, calc(100% - 8px) 100%, 0 100%);
+}
+html.tks-on.tks-fold-hud .mes_tracker summary::before { content: "\25B6"; font-size: .8em; transition: transform .15s ease; }
+html.tks-on.tks-fold-hud .mes_tracker details[open] > summary::before { transform: rotate(90deg); }
+
+html.tks-on.tks-cards-hud .mes_tracker .trk-card {
+  padding: 0 0 8px; overflow: hidden;
+  background: var(--tks-cards-fill, var(--trk-band));
+  color: var(--tks-cards-ink, var(--trk-band-text));
+  border: 1px solid color-mix(in srgb, var(--tk-a) 50%, transparent);
+  clip-path: polygon(10px 0, 100% 0, 100% calc(100% - 10px), calc(100% - 10px) 100%, 0 100%, 0 10px);
+}
+/* the name plate */
+html.tks-on.tks-cards-hud .mes_tracker .trk-name {
+  margin-bottom: 8px; padding: 5px 12px 5px 16px; font-weight: 800; letter-spacing: .08em; text-transform: uppercase;
+  color: var(--tks-cards-name, var(--trk-on-accent));
+  background: linear-gradient(90deg, var(--tk-a), color-mix(in srgb, var(--tk-a) 40%, transparent));
+}
+/* each field a slot */
+html.tks-on.tks-cards-hud .mes_tracker .trk-row {
+  flex-direction: column; gap: 1px; margin: 0 8px 5px; padding: 5px 9px;
+  background: color-mix(in srgb, currentColor 6%, transparent);
+  border: 1px solid color-mix(in srgb, currentColor 14%, transparent); border-radius: 3px;
+}
+html.tks-on.tks-cards-hud .mes_tracker .trk-k { flex: none; font-size: .68em; font-weight: 800; letter-spacing: .12em; text-transform: uppercase; color: var(--tks-cards-label, var(--tk-a)); }
+html.tks-on.tks-cards-hud .mes_tracker .trk-npc .trk-name { color: var(--tks-cards-name, inherit); background: color-mix(in srgb, currentColor 10%, transparent); }
+
+/* ----------------------------------------------------------- INDEX CARDS */
+html.tks-on .mes_tracker { --tks-index: #fbf7e9; --tks-index-ink: #2b2b2b; --tks-index-rule: #d9534f; --tks-index-line: rgb(80 130 200 / .28); }
+html.tks-on.tks-top-index .mes_tracker .trk-pills {
+  display: flex; flex-wrap: wrap; gap: 2px 16px; margin-bottom: 6px; padding: 6px 12px;
+  color: var(--tks-top-ink, var(--tks-index-ink));
+  background: var(--tks-top-fill, var(--tks-index));
+  border-top: 2px solid var(--tks-top-line, var(--tks-index-rule));
+  box-shadow: 0 1px 3px rgb(0 0 0 / .25);
+}
+html.tks-on.tks-top-index .mes_tracker .trk-pill strong { margin-right: 4px; font-size: .78em; font-weight: 700; letter-spacing: .06em; text-transform: uppercase; color: var(--tks-top-label, var(--tks-index-rule)); }
+html.tks-on.tks-top-index .mes_tracker .trk-present { margin-bottom: 4px; }
+
+html.tks-on.tks-fold-index .mes_tracker summary {
+  display: inline-flex; align-items: center; gap: 6px; margin: 2px 0 10px; padding: 3px 12px;
+  font-size: .82em; font-weight: 600;
+  color: var(--tks-fold-label, var(--tks-index-ink)); background: var(--tks-fold-fill, var(--tks-index));
+  border-top: 2px solid var(--tks-index-rule); box-shadow: 0 1px 3px rgb(0 0 0 / .25);
+}
+html.tks-on.tks-fold-index .mes_tracker summary::before { content: "\f08d"; font-family: "Font Awesome 6 Free"; font-weight: 900; font-size: .85em; color: var(--tks-index-rule); }
+
+html.tks-on.tks-cards-index .mes_tracker .mes_tracker_characters { gap: 14px; padding: 6px 4px 4px; }
+html.tks-on.tks-cards-index .mes_tracker .trk-card {
+  position: relative; padding: 12px 14px 10px;
+  color: var(--tks-cards-ink, var(--tks-index-ink));
+  background: var(--tks-cards-fill, var(--tks-index)) ;
+  background-image: repeating-linear-gradient(180deg, transparent 0 calc(1.45em - 1px), var(--tks-index-line) calc(1.45em - 1px) 1.45em);
+  background-position: 0 calc(2.2em + 1px);
+  box-shadow: 0 3px 8px rgb(0 0 0 / .3);
+  transform: rotate(-.6deg);
+}
+html.tks-on.tks-cards-index .mes_tracker .trk-card:nth-child(even) { transform: rotate(.5deg); }
+/* a pin */
+html.tks-on.tks-cards-index .mes_tracker .trk-card::before {
+  content: ""; position: absolute; top: -5px; left: 50%; width: 11px; height: 11px; margin-left: -5px;
+  border-radius: 50% !important; background: radial-gradient(circle at 35% 30%, #ff8a80, #c62828 70%);
+  box-shadow: 0 2px 2px rgb(0 0 0 / .4);
+}
+html.tks-on.tks-cards-index .mes_tracker .trk-name { margin-bottom: 6px; padding-bottom: 3px; font-weight: 700; color: var(--tks-cards-name, var(--tks-index-ink)); border-bottom: 2px solid var(--tks-index-rule); }
+html.tks-on.tks-cards-index .mes_tracker .trk-row { line-height: 1.45em; }
+html.tks-on.tks-cards-index .mes_tracker .trk-k { font-size: .8em; font-weight: 700; color: var(--tks-cards-label, #5d6b7f); }
+html.tks-on.tks-cards-index .mes_tracker .trk-npc { opacity: .9; }
+
+/* ------------------------------------------------------------------ NEON */
+html.tks-on.tks-top-neon .mes_tracker :is(.trk-pills, .trk-present) { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 6px; }
+html.tks-on.tks-top-neon .mes_tracker .trk-pill {
+  display: inline-flex; align-items: baseline; max-width: 100%; padding: 3px 11px;
+  color: var(--tks-top-ink, var(--trk-band-text));
+  background: var(--tks-top-fill, color-mix(in srgb, var(--trk-band) 90%, #000));
+  border: 1px solid var(--tk-a); border-radius: 6px;
+  box-shadow: 0 0 6px color-mix(in srgb, var(--tk-a) 55%, transparent), inset 0 0 6px color-mix(in srgb, var(--tk-a) 25%, transparent);
+}
+html.tks-on.tks-top-neon .mes_tracker .trk-pill strong { margin-right: 5px; font-size: .78em; letter-spacing: .08em; text-transform: uppercase; color: var(--tks-top-label, var(--tk-a)); text-shadow: 0 0 6px var(--tk-a); }
+
+html.tks-on.tks-fold-neon .mes_tracker summary {
+  display: inline-flex; align-items: center; gap: 6px; margin: 2px 0 8px; padding: 3px 12px;
+  font-size: .82em; letter-spacing: .1em; text-transform: uppercase;
+  color: var(--tks-fold-label, var(--tk-a)); background: var(--tks-fold-fill, transparent);
+  border: 1px solid var(--tk-a); border-radius: 999px;
+  text-shadow: 0 0 6px var(--tk-a); box-shadow: 0 0 8px color-mix(in srgb, var(--tk-a) 45%, transparent);
+}
+html.tks-on.tks-fold-neon .mes_tracker summary::before { content: "\25B8"; transition: transform .15s ease; }
+html.tks-on.tks-fold-neon .mes_tracker details[open] > summary::before { transform: rotate(90deg); }
+
+html.tks-on.tks-cards-neon .mes_tracker .trk-card {
+  padding: 9px 13px;
+  color: var(--tks-cards-ink, var(--trk-band-text));
+  background: var(--tks-cards-fill, color-mix(in srgb, var(--trk-band) 90%, #000));
+  border: 1px solid var(--tk-a); border-radius: 8px;
+  box-shadow: 0 0 10px color-mix(in srgb, var(--tk-a) 45%, transparent), inset 0 0 10px color-mix(in srgb, var(--tk-a) 18%, transparent);
+}
+html.tks-on.tks-cards-neon .mes_tracker .trk-name { margin-bottom: 5px; font-weight: 700; letter-spacing: .04em; color: var(--tks-cards-name, var(--tk-a)); text-shadow: 0 0 8px var(--tk-a); }
+html.tks-on.tks-cards-neon .mes_tracker .trk-k { color: var(--tks-cards-label, var(--tk-mut)); }
+html.tks-on.tks-cards-neon .mes_tracker .trk-npc { border-style: dashed; box-shadow: none; }
+
+/* =====================================================================
+   The settings panel: laid out like Yggdrasil's (underlined tabs, sections
+   with a title bar, title / description / control). Colours come from
+   Yggdrasil's tokens when it's on, SillyTavern's theme otherwise.
+   ===================================================================== */
+.tks-ui {
+  --tu-accent: var(--lrt-accent, var(--SmartThemeQuoteColor, #e09a2b));
+  --tu-ink: var(--lrt-accent-ink, #111);
+  --tu-text: var(--lrt-text, var(--SmartThemeBodyColor, #ddd));
+  --tu-muted: var(--lrt-muted, color-mix(in srgb, var(--SmartThemeBodyColor, #ddd) 65%, transparent));
+  --tu-surface-2: var(--lrt-surface-2, color-mix(in srgb, var(--SmartThemeBodyColor, #ddd) 6%, transparent));
+  --tu-surface-3: var(--lrt-surface-3, color-mix(in srgb, var(--SmartThemeBodyColor, #ddd) 12%, transparent));
+  --tu-line: var(--lrt-line, var(--SmartThemeBorderColor, rgb(255 255 255 / .12)));
+  --tu-line-strong: var(--lrt-line-strong, var(--SmartThemeBorderColor, rgb(255 255 255 / .2)));
+  --tu-radius: var(--lrt-radius, 8px);
+  --tu-radius-lg: var(--lrt-radius-lg, 12px);
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  padding: 2px 0 6px;
+  color: var(--tu-text);
+}
+.tks-settings .tks-note { margin: 2px 0 6px; font-size: .88em; line-height: 1.45; color: var(--tu-muted, inherit); }
+.tks-ui code { padding: 0 4px; font-size: .92em; background: var(--tu-surface-3); border-radius: 4px; }
+.tks-ui .tks-warn { padding: 8px 10px; font-size: .92em; line-height: 1.4; background: rgb(201 130 46 / .14); border: 1px solid #c9822e; border-radius: var(--tu-radius); }
+
+/* the style card at the top */
+.tks-ui .tks-preset {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  padding: 12px 14px 10px;
+  overflow: hidden;
+  background: color-mix(in srgb, var(--tu-surface-2) 60%, transparent);
+  border: 1px solid color-mix(in srgb, var(--tu-accent) 70%, transparent);
+  border-radius: var(--tu-radius-lg);
+}
+.tks-ui .tks-preset > h4 { margin: 0 0 4px; padding-left: 10px; font-size: 1em; font-weight: 600; letter-spacing: .02em; border-left: 3px solid var(--tu-accent); }
+.tks-ui .tks-preset > select { position: relative; width: 100%; margin: 0; }
+.tks-ui .tks-preset > small { position: relative; font-size: .84em; line-height: 1.4; color: var(--tu-muted); }
+.tks-ui .tks-preset-mark { position: absolute; right: 14px; bottom: 4px; font-size: 56px; opacity: .07; pointer-events: none; }
+.tks-ui .tks-tabbed { display: flex; flex-direction: column; gap: 10px; }
+.tks-ui .tks-tabbed[hidden] { display: none; }
+
+/* tabs: underlined text */
+.tks-ui .tks-tabs { display: flex; flex-wrap: wrap; gap: 4px 18px; padding: 0 4px; border-bottom: 1px solid var(--tu-line); }
+.tks-ui .tks-tab {
+  margin: 0 0 -1px;
+  padding: 8px 2px;
+  font: inherit;
+  font-size: .95em;
+  color: var(--tu-muted);
+  background: none;
+  border: 0;
+  border-bottom: 2px solid transparent;
+  cursor: pointer;
+  transition: color .15s ease, border-color .15s ease;
+}
+.tks-ui .tks-tab:hover { color: var(--tu-text); }
+.tks-ui .tks-tab.is-active { color: var(--tu-text); border-bottom-color: var(--tu-accent); }
+.tks-ui .tks-tab:focus-visible { outline: 2px solid var(--tu-accent); outline-offset: 2px; }
+.tks-ui .tks-tab-panel { display: flex; flex-direction: column; gap: 10px; }
+.tks-ui .tks-tab-panel[hidden] { display: none; }
+
+/* sections: a title bar that folds the section away */
+.tks-ui .tks-sec { background: color-mix(in srgb, var(--tu-surface-2) 45%, transparent); border: 1px solid var(--tu-line-strong); border-radius: var(--tu-radius-lg); overflow: hidden; }
+.tks-ui .tks-sec-head {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 10px 12px;
+  font-weight: 600;
+  letter-spacing: .02em;
+  background: color-mix(in srgb, var(--tu-surface-3) 55%, transparent);
+  border-bottom: 1px solid var(--tu-line);
+  cursor: pointer;
+  user-select: none;
+}
+.tks-ui .tks-sec-head > i:first-child { width: 16px; font-size: .9em; text-align: center; color: var(--tu-accent); }
+.tks-ui .tks-sec-head > span { flex: 1; }
+.tks-ui .tks-sec-chevron { font-size: .8em; color: var(--tu-muted); transition: transform .2s ease; }
+.tks-ui .tks-sec.is-collapsed .tks-sec-chevron { transform: rotate(180deg); }
+.tks-ui .tks-sec.is-collapsed .tks-sec-head { border-bottom-color: transparent; }
+.tks-ui .tks-sec.is-collapsed .tks-sec-body { display: none; }
+.tks-ui .tks-sec-head:focus-visible { outline: 2px solid var(--tu-accent); outline-offset: -2px; }
+.tks-ui .tks-sec-body { padding: 4px 0 8px; }
+.tks-ui .tks-sec-body > :is(.tks-note, .tks-buttons, .tks-glyphs),
+.tks-ui .tks-sec-body > [data-when] > .tks-glyphs { margin-left: 12px; margin-right: 12px; }
+
+/* settings: title, description, then the control */
+.tks-ui .tks-item { display: block; padding: 9px 12px; }
+.tks-ui .tks-item-text { display: flex; flex-direction: column; gap: 2px; min-width: 0; }
+.tks-ui .tks-item-text > b { font-weight: 600; line-height: 1.3; }
+.tks-ui .tks-item-text > small { font-size: .84em; line-height: 1.4; color: var(--tu-muted); }
+.tks-ui .tks-item-control { display: flex; align-items: center; gap: 8px; max-width: 360px; margin-top: 7px; }
+.tks-ui .tks-item-control > :is(select, input.text_pole) { flex: 1; min-width: 0; margin: 0; }
+/* on/off settings: the switch on the right */
+.tks-ui .tks-toggle { display: flex; align-items: center; gap: 14px; cursor: pointer; }
+.tks-ui .tks-toggle > .tks-item-text { flex: 1; }
+.tks-ui .tks-toggle:hover { background: color-mix(in srgb, var(--tu-surface-3) 30%, transparent); }
+.tks-ui .tks-toggle > input[type="checkbox"] { flex: none; margin: 0; }
+/* sliders */
+.tks-ui .tks-range { display: flex; align-items: center; gap: 10px; flex: 1; min-width: 0; }
+.tks-ui .tks-range input[type="range"] { flex: 1; min-width: 0; margin: 0; }
+.tks-ui .tks-range output { flex: 0 0 56px; font-size: .86em; text-align: right; color: var(--tu-muted); font-variant-numeric: tabular-nums; }
+/* colours: a square swatch, the value and a clear button */
+.tks-ui .tks-colour { display: flex; align-items: center; gap: 8px; flex: 1; min-width: 0; }
+.tks-ui .tks-colour input[type="color"] {
+  flex: 0 0 auto;
+  width: 32px;
+  height: 32px;
+  padding: 0;
+  border: 1px solid var(--tu-line-strong);
+  border-radius: var(--tu-radius);
+  background: none;
+  cursor: pointer;
+  -webkit-appearance: none;
+  appearance: none;
+}
+.tks-ui .tks-colour input[type="color"]::-webkit-color-swatch-wrapper { padding: 2px; }
+.tks-ui .tks-colour input[type="color"]::-webkit-color-swatch { border: 0; border-radius: calc(var(--tu-radius) - 2px); }
+.tks-ui .tks-colour input[type="color"]::-moz-color-swatch { border: 0; border-radius: calc(var(--tu-radius) - 2px); }
+.tks-ui .tks-colour .text_pole { flex: 1; min-width: 0; margin: 0; }
+.tks-ui .tks-hex { font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; font-size: .88em; }
+.tks-ui .tks-clear { display: grid; place-items: center; flex: none; width: 32px; height: 32px; min-height: 0; margin: 0; padding: 0; }
+/* buttons and ornament picks */
+.tks-ui .tks-buttons { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 6px; }
+.tks-ui .tks-buttons select { flex: 1 1 160px; margin: 0; }
+.tks-ui .tks-buttons .menu_button { display: inline-flex; align-items: center; gap: 6px; width: auto; margin: 0; padding: 0 12px; white-space: nowrap; }
+.tks-ui .tks-glyphs { display: flex; flex-wrap: wrap; gap: 4px; margin: -2px 0 6px; }
+.tks-ui .tks-glyph { min-width: 2.2em; margin: 0; padding: 2px 8px; }
+.tks-ui .tks-version { margin: 4px 0 0; font-size: .86em; text-align: center; color: var(--tu-muted); }
+.tks-ui .tks-version b { color: var(--tu-accent); }
+
+/* ---------- Pop-out window ---------- */
+#tks-settings .tks-head-btn {
+  margin-left: auto;
+  margin-right: 8px;
+  padding: 4px;
+  font-size: .85em;
+  opacity: .6;
+  cursor: pointer;
+}
+#tks-settings .tks-head-btn:hover { opacity: 1; }
+#tks-float {
+  --tf-text: var(--lrt-text, var(--SmartThemeBodyColor, #ddd));
+  --tf-surface: var(--lrt-surface, var(--SmartThemeBlurTintColor, #1b1b1f));
+  --tf-line: var(--lrt-line-strong, var(--SmartThemeBorderColor, rgb(255 255 255 / .15)));
+  --tf-accent: var(--lrt-accent, var(--SmartThemeQuoteColor, #c9a227));
+  position: fixed;
+  z-index: 10050;
+  top: 90px;
+  left: 140px;
+  display: flex;
+  flex-direction: column;
+  box-sizing: border-box;
+  width: 440px;
+  height: min(78dvh, 780px);
+  min-width: 320px;
+  min-height: 240px;
+  overflow: hidden;
+  resize: both;
+  color: var(--tf-text);
+  /* solid, even when the theme's tint colour is see-through */
+  background: linear-gradient(var(--tf-surface), var(--tf-surface)), #141418;
+  border: 1px solid var(--tf-line);
+  border-radius: var(--lrt-radius-lg, 10px);
+  box-shadow: 0 18px 50px rgb(0 0 0 / .6);
+}
+#tks-float .tks-float-head {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 10px 14px;
+  cursor: move;
+  user-select: none;
+  touch-action: none;
+  border-bottom: 1px solid var(--tf-line);
+}
+#tks-float .tks-float-head > i { color: var(--tf-accent); }
+#tks-float .tks-float-head b { flex: 1; }
+#tks-float .tks-float-close { padding: 4px; cursor: pointer; opacity: .8; }
+#tks-float .tks-float-close:hover { opacity: 1; }
+#tks-float .tks-float-body { flex: 1; min-height: 0; overflow: auto; padding: 8px 12px 14px; }
+@media (max-width: 1000px) {
+  #tks-float { left: 0 !important; top: 8dvh !important; width: 100vw !important; height: 84dvh !important; resize: none; border-radius: 12px 12px 0 0; }
+  #tks-float .tks-float-head { cursor: default; }
+}
+
+/* =====================================================================
+   1.4: the scene banner (Layout tab). A strip above the chat with the
+   latest tracker; its chips open a sheet of details over the chat.
+   Colours: the shared accent, then Yggdrasil's look, then SmartTheme.
+   ===================================================================== */
+/* Every colour, radius, shadow and font comes from the theme: Tracker Styles' accent if set,
+   then Yggdrasil's look (--lrt-*), then SillyTavern's own theme (--SmartTheme*). */
+:root {
+  --tks-bn-chg: var(--tks-bn-change, var(--lrt-warm, color-mix(in srgb, #e9a23b 72%, var(--lrt-text, var(--SmartThemeBodyColor, #888)))));
+}
+#tks-banner {
+  --bn-a: var(--tks-accent, var(--lrt-accent, var(--SmartThemeQuoteColor, currentColor)));
+  --bn-bg: var(--lrt-surface, var(--SmartThemeBlurTintColor, Canvas));
+  --bn-text: var(--lrt-text, var(--SmartThemeBodyColor, CanvasText));
+  --bn-mut: var(--lrt-muted, color-mix(in srgb, var(--bn-text) 64%, transparent));
+  --bn-line: color-mix(in srgb, var(--bn-a) 45%, transparent);
+  --bn-rule: var(--lrt-line-strong, color-mix(in srgb, var(--bn-text) 16%, transparent));
+  --bn-soft: color-mix(in srgb, var(--bn-a) 9%, var(--bn-bg));
+  --bn-card: color-mix(in srgb, var(--bn-text) 4%, var(--bn-bg));
+  --bn-chg: var(--tks-bn-chg);
+  --bn-r-sm: var(--lrt-radius-sm, 6px);
+  --bn-r: var(--lrt-radius, 8px);
+  --bn-r-lg: var(--lrt-radius-lg, 10px);
+  --bn-shadow: var(--lrt-shadow, 0 16px 40px color-mix(in srgb, var(--SmartThemeShadowColor, #000) 55%, transparent));
+  --bn-head: var(--lrt-font-head, inherit);
+  font-family: var(--lrt-font-ui, inherit);
+  position: relative;
+  z-index: 31;
+  flex: 0 0 auto;
+  container: tksbn / inline-size;
+  color: var(--bn-text);
+  font-size: calc(var(--mainFontSize, 15px) * .9);
+  line-height: 1.4;
+  text-shadow: none;
+}
+#tks-banner .tks-bn-line {
+  display: flex; align-items: center; gap: 8px;
+  min-height: 42px; box-sizing: border-box; padding: 4px 10px;
+  background: var(--bn-bg);
+  background: rgb(from var(--bn-bg) r g b / max(alpha, .94));
+  backdrop-filter: blur(var(--lrt-blur, var(--SmartThemeBlurStrength, 0px)));
+  border-bottom: 1px solid var(--bn-a);
+}
+html.tks-bn-glow #tks-banner .tks-bn-line { box-shadow: 0 4px 14px color-mix(in srgb, var(--bn-a) 20%, transparent); }
+#tks-banner button { font: inherit; color: inherit; margin: 0; }
+
+/* the chips are one button: click anywhere on them for the details */
+#tks-banner .tks-bn-chips {
+  flex: 1 1 auto; min-width: 0;
+  display: flex; align-items: center; gap: 8px; flex-wrap: nowrap; overflow: hidden;
+  padding: 0; background: none; border: 0; cursor: pointer; text-align: left;
+}
+#tks-banner .tks-bn-chip {
+  flex: 0 1 auto; min-width: 0;
+  display: inline-flex; align-items: center; gap: 7px;
+  padding: 3px 10px; border-radius: var(--bn-r-sm);
+  background: var(--bn-soft);
+  border: 1px solid var(--bn-line);
+  white-space: nowrap;
+}
+/* what gives way first when the chat is narrow: the date, then weather, then the place */
+#tks-banner .tks-bn-chip[data-kind="time"], #tks-banner .tks-bn-chip[data-kind="present"] { flex-shrink: 0; }
+#tks-banner .tks-bn-chip[data-kind="location"] { min-width: min(10em, 40%); }
+#tks-banner .tks-bn-chip:is([data-kind="weather"], [data-kind="other"]) { flex-shrink: 6; min-width: 2.6em; }
+@container tksbn (max-width: 980px) {
+  #tks-banner .tks-bn-date { display: none; }
+  #tks-banner .tks-bn-sheet .tks-bn-scene { display: flex; }
+}
+@container tksbn (max-width: 720px) {
+  #tks-banner .tks-bn-chip:is([data-kind="weather"], [data-kind="other"]) { flex: 0 0 auto; min-width: 0; padding-inline: 7px; }
+  #tks-banner .tks-bn-chip:is([data-kind="weather"], [data-kind="other"]) .tks-bn-chip-text,
+  #tks-banner .tks-bn-chip[data-kind="present"] .tks-bn-wide { display: none; }
+}
+#tks-banner .tks-bn-chip > i { color: var(--bn-a); font-size: .9em; }
+#tks-banner .tks-bn-chip-text { min-width: 0; overflow: hidden; text-overflow: ellipsis; }
+#tks-banner .tks-bn-chips:hover .tks-bn-chip { border-color: var(--bn-a); }
+#tks-banner .tks-bn-chips:focus-visible { outline: 2px solid var(--bn-a); outline-offset: 2px; border-radius: var(--bn-r-sm); }
+#tks-banner .tks-bn-elapsed { flex-shrink: 0; margin-left: -2px; color: var(--bn-chg); font-size: .88em; font-style: normal; white-space: nowrap; }
+
+#tks-banner .tks-bn-count {
+  flex: 0 0 auto; display: inline-flex; align-items: center; gap: 6px;
+  padding: 2px 9px; border-radius: 999px;
+  color: var(--bn-chg); border: 1px solid var(--bn-chg);
+  background: color-mix(in srgb, var(--bn-chg) 12%, transparent);
+  font-size: .86em; font-weight: 600; white-space: nowrap;
+}
+#tks-banner .tks-bn-btn {
+  flex: 0 0 auto; width: 32px; height: 32px;
+  display: inline-flex; align-items: center; justify-content: center;
+  background: transparent; border: 1px solid var(--bn-rule); border-radius: var(--bn-r-sm);
+  color: var(--bn-mut); cursor: pointer;
+}
+#tks-banner .tks-bn-btn:hover, #tks-banner .tks-bn-btn:focus-visible { color: var(--bn-a); border-color: var(--bn-a); }
+#tks-banner .tks-bn-toggle { color: var(--bn-a); border-color: var(--bn-line); }
+#tks-banner .tks-bn-toggle i { transition: transform .15s ease; }
+#tks-banner.is-open .tks-bn-toggle { background: var(--bn-soft); border-color: var(--bn-a); }
+#tks-banner.is-open .tks-bn-toggle i { transform: rotate(180deg); }
+
+.tks-bn-dot { display: inline-block; flex-shrink: 0; width: 6px; height: 6px; border-radius: 50%; background: var(--bn-chg, var(--tks-bn-chg)); vertical-align: middle; }
+
+/* ---------- the sheet ---------- */
+#tks-banner .tks-bn-sheet {
+  position: absolute; left: 8px; right: 8px; top: calc(100% + 6px);
+  max-height: calc(100dvh - var(--topBarBlockSize, 40px) - var(--bottomFormBlockSize, 60px) - 70px);
+  overflow: auto; overscroll-behavior: contain;
+  box-sizing: border-box; padding: 14px 16px 16px;
+  display: flex; flex-direction: column; gap: 14px;
+  background: var(--bn-bg);
+  background: rgb(from var(--bn-bg) r g b / max(alpha, .97));
+  backdrop-filter: blur(calc(var(--lrt-blur, var(--SmartThemeBlurStrength, 0px)) + 8px));
+  border: 1px solid var(--bn-a); border-radius: var(--bn-r-lg);
+  box-shadow: var(--bn-shadow);
+}
+#tks-banner .tks-bn-sheet[hidden] { display: none; }
+html.tks-bn-glow #tks-banner .tks-bn-sheet { box-shadow: 0 0 22px color-mix(in srgb, var(--bn-a) 26%, transparent), var(--bn-shadow); }
+#tks-banner .tks-bn-sec { display: flex; flex-direction: column; gap: 7px; }
+#tks-banner .tks-bn-h {
+  display: flex; align-items: center; gap: 6px; margin: 0; padding: 0;
+  font-family: var(--bn-head); font-size: .86em; font-weight: 700; letter-spacing: .1em; text-transform: uppercase;
+  color: var(--bn-a); background: none; border: 0;
+}
+#tks-banner .tks-bn-npctoggle { cursor: pointer; align-self: flex-start; }
+#tks-banner .tks-bn-npctoggle i { font-size: .8em; transition: transform .15s ease; }
+#tks-banner .tks-bn-npcsec.is-closed .tks-bn-npctoggle i { transform: rotate(-90deg); }
+#tks-banner .tks-bn-npcsec.is-closed > :not(.tks-bn-npctoggle) { display: none; }
+#tks-banner .tks-bn-pills { display: flex; flex-wrap: wrap; gap: 5px; }
+#tks-banner .tks-bn-pill { padding: 2px 9px; border-radius: 999px; border: 1px solid var(--bn-rule); background: var(--bn-soft); font-size: .92em; }
+#tks-banner .tks-bn-pill.is-changed { border-color: var(--bn-chg); }
+
+#tks-banner .tks-bn-cards { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 320px), 1fr)); gap: 10px; }
+#tks-banner .tks-bn-npcs { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 230px), 1fr)); gap: 8px; }
+#tks-banner .tks-bn-card {
+  padding: 10px 13px; border-radius: var(--bn-r);
+  border: 1px solid var(--bn-a);
+  background: var(--bn-card);
+}
+html.tks-bn-glow #tks-banner .tks-bn-card:not(.is-npc) { box-shadow: 0 0 10px color-mix(in srgb, var(--bn-a) 25%, transparent), inset 0 0 10px color-mix(in srgb, var(--bn-a) 8%, transparent); }
+#tks-banner .tks-bn-card.is-npc { padding: 8px 11px; border: 1px dashed var(--bn-line); background: var(--bn-card); }
+#tks-banner .tks-bn-name { display: flex; align-items: center; gap: 6px; margin-bottom: 4px; font-family: var(--bn-head); font-weight: 700; letter-spacing: .03em; color: var(--bn-a); font-size: 1.08em; }
+#tks-banner .is-npc .tks-bn-name { margin-bottom: 2px; color: var(--bn-text); font-size: 1em; }
+#tks-banner .tks-bn-row { display: grid; grid-template-columns: 96px minmax(0, 1fr); gap: 8px; padding: 3px 0; }
+#tks-banner .tks-bn-k { color: var(--bn-mut); font-size: .92em; }
+#tks-banner .tks-bn-v .tks-bn-dot { margin-right: 6px; transform: translateY(-1px); }
+#tks-banner .tks-bn-sub { margin-top: 2px; color: var(--bn-mut); font-size: .92em; }
+#tks-banner .tks-bn-names { display: flex; flex-wrap: wrap; gap: 6px; align-items: flex-start; }
+#tks-banner .tks-bn-npc { border: 1px dashed var(--bn-line); border-radius: var(--bn-r); background: var(--bn-card); }
+#tks-banner .tks-bn-npc > summary { display: flex; align-items: center; gap: 6px; padding: 4px 11px; cursor: pointer; list-style: none; font-weight: 600; }
+#tks-banner .tks-bn-npc > summary::-webkit-details-marker { display: none; }
+#tks-banner .tks-bn-npc[open] { flex-basis: 100%; }
+#tks-banner .tks-bn-npc[open] > summary { color: var(--bn-a); }
+#tks-banner .tks-bn-npc-body { padding: 0 11px 8px; }
+#tks-banner .tks-bn-legend { display: flex; align-items: center; gap: 6px; margin: 0; color: var(--bn-mut); font-size: .88em; }
+
+/* the scene rows repeat the chips in full; only needed where the line is cut short */
+#tks-banner .tks-bn-scene { display: none; flex-direction: column; gap: 6px; padding-bottom: 12px; border-bottom: 1px solid var(--lrt-line, color-mix(in srgb, var(--bn-text) 12%, transparent)); }
+#tks-banner .tks-bn-scene-row { display: flex; align-items: baseline; gap: 9px; }
+#tks-banner .tks-bn-scene-row > i { width: 1.1em; text-align: center; color: var(--bn-a); }
+#tks-banner .tks-bn-scene-row .tks-bn-elapsed { margin-left: 4px; }
+
+/* ---------- what stays under the messages ---------- */
+html.tks-on.tks-bn:is(.tks-bn-msg-strip, .tks-bn-msg-stripall, .tks-bn-msg-none) #chat .mes_tracker,
+html.tks-on.tks-bn.tks-bn-msg-latest #chat .mes:not(.tks-bn-latest) .mes_tracker { display: none !important; }
+#chat .tks-bn-strip {
+  --bn-chg: var(--tks-bn-chg);
+  --bn-mut: var(--lrt-muted, color-mix(in srgb, currentColor 64%, transparent));
+  margin: 8px 0 2px; max-width: 100%;
+  font-size: .82em; line-height: 1.45; text-shadow: none;
+}
+#chat .tks-bn-strip > summary {
+  display: inline-flex; align-items: center; gap: 8px;
+  padding: 3px 10px; border-radius: var(--lrt-radius-sm, 6px); cursor: pointer; list-style: none;
+  color: color-mix(in srgb, var(--bn-chg) 70%, currentColor);
+  background: color-mix(in srgb, var(--bn-chg) 8%, transparent);
+  border: 1px solid color-mix(in srgb, var(--bn-chg) 55%, transparent);
+}
+#chat .tks-bn-strip > summary::-webkit-details-marker { display: none; }
+#chat .tks-bn-strip > summary i { font-size: .8em; color: var(--bn-chg); transition: transform .15s ease; }
+#chat .tks-bn-strip[open] > summary i { transform: rotate(90deg); }
+#chat .tks-bn-strip-list {
+  display: grid; grid-template-columns: max-content minmax(0, 1fr); gap: 3px 12px;
+  margin-top: 6px; padding: 8px 10px; border-radius: var(--lrt-radius-sm, 6px);
+  border: 1px solid color-mix(in srgb, var(--bn-chg) 30%, transparent);
+  background: color-mix(in srgb, var(--bn-chg) 5%, transparent);
+}
+#chat .tks-bn-strip-list .tks-bn-k { color: var(--bn-mut); }
+
+/* ---------- narrow screens: one tappable line ---------- */
+@media (max-width: 1000px) {
+  #tks-banner .tks-bn-line { gap: 6px; padding: 3px 8px; min-height: 40px; }
+  #tks-banner .tks-bn-chips { gap: 6px; }
+  #tks-banner .tks-bn-chip { padding: 0; background: none; border: 0; gap: 5px; }
+  #tks-banner .tks-bn-chip:not(:first-child)::before { content: "·"; margin-right: 1px; color: var(--bn-line); }
+  #tks-banner .tks-bn-chip:is([data-kind="weather"], [data-kind="other"]) { display: none; }
+  #tks-banner .tks-bn-chip[data-kind="location"] { min-width: min(6em, 45%); }
+  #tks-banner .tks-bn-chip[data-kind="location"] > i { display: none; }
+  #tks-banner .tks-bn-chip[data-kind="present"] > i { color: var(--bn-mut); }
+  #tks-banner .tks-bn-date, #tks-banner .tks-bn-wide, #tks-banner .tks-bn-plain > .tks-bn-elapsed { display: none; }
+  #tks-banner .tks-bn-count { padding: 0; border: 0; background: none; }
+  #tks-banner .tks-bn-count .tks-bn-dot { width: 7px; height: 7px; }
+  #tks-banner .tks-bn-btn { width: 30px; height: 30px; border: 0; }
+  #tks-banner .tks-bn-sheet { left: 0; right: 0; top: 100%; border-radius: 0 0 var(--bn-r-lg) var(--bn-r-lg); border-top: 0; padding: 12px; }
+  #tks-banner .tks-bn-scene { display: flex; }
+  #tks-banner .tks-bn-row { grid-template-columns: 84px minmax(0, 1fr); }
+}
+
+/* =====================================================================
+   1.5: "Your tracker style" banner design. The line holds a copy of the
+   newest tracker block's top line, the sheet a copy of the whole block,
+   both inside .mes_tracker so every preset (Style, Top line, Cards, colours,
+   size) applies to them as it does in the chat.
+   ===================================================================== */
+#tks-banner .tks-bn-plain { display: contents; }
+#tks-banner .tks-bn-trk { margin: 0; padding: 0; border: 0; background: none; min-width: 0; }
+#tks-banner .tks-bn-trk-line { display: none; flex: 1 1 auto; }
+#tks-banner .tks-bn-trk-line > :is(.trk-pills, .trk-present) { flex: 1 1 auto; min-width: 0; margin: 0 !important; }
+/* Present rides in the top line as its last pill, so it follows Weather and wraps with the rest */
+html.tks-on.tks-nopresent #tks-banner .tks-bn-present { display: none !important; }
+html.tks-on.tks-icons #tks-banner .tks-bn-trk-line .trk-pill.tks-bn-present::before { content: "\f0c0"; }
+html.tks-on.tks-top-story #tks-banner .tks-bn-trk-line .trk-pill.tks-bn-present::before { display: inline !important; content: "With " !important; font-family: inherit !important; font-weight: inherit !important; margin: 0 !important; color: inherit !important; }
+#tks-banner .tks-bn-trk-line .trk-pill { white-space: normal; }
+#tks-banner .tks-bn-trk .tks-bn-changed > .tks-bn-dot { margin-right: .4em; vertical-align: .15em; }
+#tks-banner .tks-bn-trk-sheet details > summary { display: none !important; }
+#tks-banner .tks-bn-trk-sheet .tracker_default_mes_template > :first-child,
+#tks-banner .tks-bn-trk-sheet details,
+#tks-banner .tks-bn-trk-sheet .mes_tracker_characters { margin-top: 0 !important; }
+#tks-banner.tks-bn-npcs-hide .tks-bn-trk-sheet .trk-npc { display: none !important; }
+#tks-banner.tks-bn-npcs-names .tks-bn-trk-sheet .trk-npc { cursor: pointer; }
+#tks-banner.tks-bn-npcs-names .tks-bn-trk-sheet .trk-npc:not(.is-open) .trk-row { display: none !important; }
+#tks-banner.tks-bn-npcs-names .tks-bn-trk-sheet .trk-npc:not(.is-open) .trk-name::after { content: " ▸"; opacity: .6; }
+
+@media (min-width: 1001px) {
+  #tks-banner.is-styled .tks-bn-chips { flex-wrap: wrap; overflow: visible; }
+  #tks-banner.is-styled .tks-bn-plain { display: none; }
+  #tks-banner.is-styled .tks-bn-trk-line { display: flex; flex-wrap: wrap; align-items: center; }
+  /* the top line and Present are already in the banner */
+  #tks-banner.is-styled .tks-bn-trk-sheet :is(.trk-pills, .trk-present) { display: none !important; }
+}
+
+/* =====================================================================
+   1.6: the floating window and the dock. The same #tks-banner, moved to
+   <body>: a title bar, then the scene line and the details, scrolling.
+   At 1000px or less the script falls back to the banner.
+   ===================================================================== */
+#tks-banner .tks-bn-modes { display: inline-flex; flex: 0 0 auto; gap: 2px; }
+#tks-banner .tks-bn-modes .tks-bn-btn { width: 28px; height: 28px; }
+#tks-banner .tks-bn-btn.is-on { color: var(--bn-a); border-color: var(--bn-a); background: var(--bn-soft); }
+@media (max-width: 1000px) { #tks-banner .tks-bn-modes { display: none; } }
+
+#tks-banner.tks-bn-panel {
+  position: fixed;
+  z-index: 32;
+  display: flex; flex-direction: column;
+  box-sizing: border-box;
+  background: var(--bn-bg);
+  background: rgb(from var(--bn-bg) r g b / max(alpha, .97));
+  backdrop-filter: blur(calc(var(--lrt-blur, var(--SmartThemeBlurStrength, 0px)) + 8px));
+  border: 1px solid var(--bn-a);
+  box-shadow: var(--bn-shadow);
+  overflow: hidden;
+}
+html.tks-bn-glow #tks-banner.tks-bn-panel { box-shadow: 0 0 20px color-mix(in srgb, var(--bn-a) 22%, transparent), var(--bn-shadow); }
+#tks-banner.tks-bn-panel .tks-bn-head {
+  flex: 0 0 auto; display: flex; align-items: center; gap: 4px;
+  min-height: 40px; box-sizing: border-box; padding: 4px 6px 4px 10px;
+  background: var(--bn-soft);
+  border-bottom: 1px solid var(--bn-line);
+}
+#tks-banner.tks-bn-panel .tks-bn-title { font-family: var(--bn-head); font-weight: 700; letter-spacing: .08em; text-transform: uppercase; color: var(--bn-a); margin-right: 4px; }
+#tks-banner.tks-bn-panel .tks-bn-gap { flex: 1 1 auto; }
+#tks-banner.tks-bn-panel .tks-bn-head .tks-bn-btn { width: 28px; height: 28px; border-color: transparent; }
+#tks-banner.tks-bn-panel .tks-bn-head .tks-bn-btn:hover, #tks-banner.tks-bn-panel .tks-bn-head .tks-bn-btn:focus-visible { border-color: var(--bn-a); }
+#tks-banner.tks-bn-panel .tks-bn-head .tks-bn-btn.is-on { border-color: var(--bn-line); }
+#tks-banner.tks-bn-panel .tks-bn-count { padding: 1px 8px; }
+#tks-banner.tks-bn-panel .tks-bn-body {
+  flex: 1 1 auto; min-height: 0;
+  overflow: auto; overscroll-behavior: contain;
+  box-sizing: border-box; padding: 12px 14px 14px;
+  display: flex; flex-direction: column; gap: 12px;
+}
+/* the scene line, unboxed and wrapping */
+#tks-banner.tks-bn-panel .tks-bn-body > * { flex-shrink: 0; }   /* the body scrolls; its parts keep their height */
+#tks-banner.tks-bn-panel .tks-bn-line { display: block; min-height: 0; padding: 0; background: none; border: 0; box-shadow: none; backdrop-filter: none; }
+#tks-banner.tks-bn-panel .tks-bn-chips { display: block; overflow: visible; cursor: default; }
+#tks-banner.tks-bn-panel:not(.is-styled) .tks-bn-chips { display: none; }   /* plain: the sheet's scene rows carry it */
+#tks-banner.tks-bn-panel.is-styled .tks-bn-trk-line { display: flex; flex-wrap: wrap; align-items: center; }
+/* the details, in place rather than dropped over the chat */
+#tks-banner.tks-bn-panel .tks-bn-sheet {
+  position: static; max-height: none; overflow: visible;
+  padding: 0; border: 0; border-radius: 0; background: none; box-shadow: none; backdrop-filter: none;
+}
+#tks-banner.tks-bn-panel .tks-bn-sheet[hidden] { display: flex; }
+#tks-banner.tks-bn-panel .tks-bn-trk-sheet .mes_tracker_characters { grid-template-columns: 1fr !important; }
+#tks-banner.tks-bn-panel .tks-bn-cards, #tks-banner.tks-bn-panel .tks-bn-npcs { grid-template-columns: 1fr; }
+
+/* ---------- floating window ---------- */
+#tks-banner.tks-bn-mode-float { border-radius: var(--bn-r-lg); resize: both; min-width: 280px; min-height: 160px; max-width: calc(100vw - 16px); }
+#tks-banner.tks-bn-mode-float .tks-bn-head { cursor: move; touch-action: none; user-select: none; }
+#tks-banner.tks-bn-mode-float .tks-bn-grip { color: var(--bn-mut); margin-right: 2px; }
+#tks-banner.tks-bn-mode-float.is-moving { opacity: .92; }
+#tks-banner.tks-bn-mode-float.is-min { height: auto !important; min-height: 0; resize: none; }
+#tks-banner.tks-bn-mode-float.is-min .tks-bn-body { display: none; }
+#tks-banner.tks-bn-mode-float.is-min .tks-bn-head { border-bottom: 0; }
+
+/* ---------- dock ---------- */
+#tks-banner.tks-bn-mode-dock {
+  top: var(--topBarBlockSize, 40px); bottom: 0; right: 0;
+  width: var(--tks-bn-dock-w, var(--tks-bn-dock-used, 360px));
+  border-width: 0 0 0 1px;
+}
+#tks-banner.tks-bn-mode-dock.is-left { right: auto; left: 0; border-width: 0 1px 0 0; }
+/* folded to the edge: a narrow strip with the open button, the title on its side and the change dot */
+#tks-banner.tks-bn-mode-dock.is-min .tks-bn-body { display: none; }
+#tks-banner.tks-bn-mode-dock.is-min .tks-bn-head { flex-direction: column !important; align-items: center; height: 100%; padding: 6px 0; gap: 10px; border-bottom: 0; background: none; }
+#tks-banner.tks-bn-mode-dock.is-min .tks-bn-head > :not(.tks-bn-minbtn, .tks-bn-title, .tks-bn-count) { display: none; }
+#tks-banner.tks-bn-mode-dock.is-min .tks-bn-minbtn { order: -1; }
+#tks-banner.tks-bn-mode-dock.is-min .tks-bn-title { writing-mode: vertical-rl; margin: 0; }
+#tks-banner.tks-bn-mode-dock.is-min .tks-bn-count { padding: 0; border: 0; background: none; }
+#tks-banner.tks-bn-mode-dock.is-min .tks-bn-count .tks-bn-wide { display: none; }
+/* the chat makes room: #sheld is centred between left: 0 and right: 0, so moving one edge re-centres it */
+@media (min-width: 1001px) {
+  html.tks-bn-docked:not(.tks-bn-dock-left) #sheld { right: calc(var(--tks-bn-dock-used, 360px) + 8px) !important; max-width: calc(100dvw - var(--tks-bn-dock-used, 360px) - 16px); }
+  html.tks-bn-docked.tks-bn-dock-left #sheld { left: calc(var(--tks-bn-dock-used, 360px) + 8px) !important; max-width: calc(100dvw - var(--tks-bn-dock-used, 360px) - 16px); }
+}
+
+
+/* =====================================================================
+   1.7: the dock's tiles design (Layout → Dock design: Tiles), after
+   RPG Companion. Folded: a rail of tiles on the edge. Open: the same
+   tiles on top, the place, what changed, the main cast as cards, NPCs
+   folded. A pull tab on the chat side folds and opens it.
+   ===================================================================== */
+#tks-banner.tks-dk { overflow: visible; }
+#tks-banner.tks-dk .tks-bn-head { gap: 6px; }
+#tks-banner.tks-dk .tks-bn-title { font-family: var(--bn-head); letter-spacing: .12em; }
+#tks-banner.tks-dk .tks-bn-count { display: inline-flex; align-items: center; gap: 5px; padding: 1px 9px; border-radius: 999px; color: var(--bn-chg); border: 1px solid var(--bn-chg); background: color-mix(in srgb, var(--bn-chg) 10%, transparent); font-size: .82em; white-space: nowrap; }
+
+/* the pull tab, on the chat side, halfway down */
+#tks-banner .tks-dk-tab {
+  position: absolute; top: 50%; left: -26px; transform: translateY(-50%);
+  width: 26px; height: 84px; box-sizing: border-box; padding: 0;
+  display: flex; align-items: center; justify-content: center;
+  color: var(--bn-a); cursor: pointer;
+  background: var(--bn-bg); background: rgb(from var(--bn-bg) r g b / max(alpha, .97));
+  border: 1px solid var(--bn-a); border-right: 0; border-radius: var(--bn-r-lg) 0 0 var(--bn-r-lg);
+}
+#tks-banner.is-left .tks-dk-tab { left: auto; right: -26px; border-right: 1px solid var(--bn-a); border-left: 0; border-radius: 0 var(--bn-r-lg) var(--bn-r-lg) 0; }
+html.tks-bn-glow #tks-banner .tks-dk-tab { box-shadow: -4px 0 14px color-mix(in srgb, var(--bn-a) 22%, transparent); }
+#tks-banner .tks-dk-tab:hover, #tks-banner .tks-dk-tab:focus-visible { background: var(--bn-soft); outline: none; }
+
+/* tiles */
+#tks-banner .tks-dk-tile {
+  position: relative; box-sizing: border-box;
+  display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 3px;
+  min-width: 0; padding: 6px 4px; overflow: hidden;
+  color: var(--bn-text); font: inherit; text-align: center;
+  background: var(--bn-card); border: 1px solid var(--bn-rule); border-radius: var(--bn-r-lg);
+}
+#tks-banner button.tks-dk-tile { cursor: pointer; }
+#tks-banner button.tks-dk-tile:hover, #tks-banner button.tks-dk-tile:focus-visible { border-color: var(--bn-a); outline: none; }
+#tks-banner .tks-dk-tile > .tks-bn-dot { position: absolute; top: 5px; right: 5px; }
+#tks-banner .tks-dk-ico { color: var(--bn-a); font-size: 1.15em; }
+#tks-banner .tks-dk-ico.is-lg { font-size: 1.6em; }
+#tks-banner .tks-dk-clock { color: var(--bn-a); flex-shrink: 0; }
+#tks-banner .tks-dk-mono { font-family: var(--monoFontFamily, ui-monospace, monospace); font-weight: 700; font-size: .9em; white-space: nowrap; }
+#tks-banner .tks-dk-chg { color: var(--bn-chg); font-size: .74em; white-space: nowrap; }
+#tks-banner .tks-dk-small { color: var(--bn-mut); font-size: .74em; line-height: 1.2; max-width: 100%; }
+#tks-banner .tks-dk-strong { font-weight: 600; font-size: .86em; line-height: 1.2; max-width: 100%; }
+#tks-banner .tks-dk-big { font-weight: 700; font-size: 1.55em; line-height: 1; }
+#tks-banner .tks-dk-big.is-sm { font-size: 1.2em; }
+#tks-banner .tks-dk-clamp { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; overflow: hidden; overflow-wrap: anywhere; }
+#tks-banner .tks-dk-clamp1 { display: block; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+/* the calendar: a band with the month, the day, the weekday and year */
+#tks-banner .tks-dk-cal { justify-content: flex-start; padding: 0 0 5px; gap: 2px; }
+#tks-banner .tks-dk-band { align-self: stretch; padding: 2px 0; background: var(--bn-a); color: var(--bn-bg); font-size: .66em; font-weight: 700; letter-spacing: .1em; }
+#tks-banner .tks-dk-cal .tks-dk-big { margin-top: 4px; }
+#tks-banner .tks-dk-cal > .tks-bn-dot { top: 22px; }
+/* avatars: the picture, or the initial on a colour of its own */
+#tks-banner .tks-dk-av {
+  position: relative; flex-shrink: 0; width: 34px; height: 34px; border-radius: 50%; overflow: hidden;
+  display: inline-flex; align-items: center; justify-content: center;
+  background: hsl(var(--dk-hue, 260) 32% 32%); color: #fff; font-weight: 700; font-size: .9em;
+}
+#tks-banner .tks-dk-av img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: top; }
+#tks-banner .tks-dk-av.is-sm { width: 28px; height: 28px; font-size: .8em; }
+#tks-banner .tks-dk-av.is-xs { width: 20px; height: 20px; font-size: .62em; box-shadow: 0 0 0 2px var(--bn-card); }
+#tks-banner .tks-dk-stack { display: flex; }
+#tks-banner .tks-dk-stack > .tks-dk-av + .tks-dk-av { margin-left: -7px; }
+
+/* ---------- folded: the rail ---------- */
+#tks-banner.tks-dk .tks-dk-rail { display: none; }
+#tks-banner.tks-dk.is-min .tks-bn-head, #tks-banner.tks-dk.is-min .tks-bn-body { display: none; }
+#tks-banner.tks-dk.is-min .tks-dk-rail {
+  display: flex; flex-direction: column; align-items: center; gap: 9px;
+  height: 100%; box-sizing: border-box; padding: 12px 0; overflow-y: auto; overflow-x: hidden; scrollbar-width: none;
+}
+#tks-banner .tks-dk-rail .tks-dk-tile { width: 66px; min-height: 62px; flex-shrink: 0; }
+#tks-banner .tks-dk-rail .tks-dk-cal { min-height: 66px; }
+#tks-banner .tks-dk-rail .tks-dk-fill { flex: 1 0 4px; }
+#tks-banner .tks-dk-rail .tks-dk-count { min-height: 50px; color: var(--bn-chg); border-color: var(--bn-chg); background: color-mix(in srgb, var(--bn-chg) 9%, transparent); }
+#tks-banner .tks-dk-rail .tks-dk-count .tks-dk-mono { font-size: 1.1em; }
+#tks-banner .tks-dk-rail .tks-dk-count .tks-dk-small { color: inherit; }
+#tks-banner .tks-dk-rail .tks-dk-edit { min-height: 34px; color: var(--bn-mut); background: none; }
+
+/* ---------- open: the panel ---------- */
+#tks-banner.tks-dk .tks-dk-body { gap: 12px; }
+#tks-banner .tks-dk-status { display: grid; grid-template-columns: repeat(var(--dk-cols, 4), minmax(0, 1fr)); gap: 8px; }
+#tks-banner .tks-dk-status .tks-dk-tile { height: 92px; }
+#tks-banner .tks-dk-place { display: flex; align-items: center; gap: 10px; padding: 9px 12px; background: var(--bn-card); border: 1px solid var(--bn-rule); border-radius: var(--bn-r-lg); }
+#tks-banner .tks-dk-place > span:not(.tks-bn-dot) { display: flex; flex-direction: column; min-width: 0; flex: 1; line-height: 1.3; }
+#tks-banner .tks-dk-place b { font-weight: 600; }
+#tks-banner .tks-dk-place small { color: var(--bn-mut); font-size: .84em; }
+#tks-banner .tks-dk-place.is-other > span:not(.tks-bn-dot) { flex-direction: column-reverse; }
+#tks-banner .tks-dk-changes { border: 1px solid color-mix(in srgb, var(--bn-chg) 50%, transparent); border-radius: var(--bn-r-lg); background: color-mix(in srgb, var(--bn-chg) 5%, transparent); font-size: .9em; }
+#tks-banner .tks-dk-changes > summary { display: flex; align-items: center; gap: 8px; padding: 8px 12px; list-style: none; cursor: pointer; color: var(--bn-chg); font-weight: 600; }
+#tks-banner .tks-dk-changes > summary::-webkit-details-marker { display: none; }
+#tks-banner .tks-dk-changes > summary > i { font-size: .8em; transition: transform .15s ease; }
+#tks-banner .tks-dk-changes[open] > summary > i { transform: rotate(90deg); }
+#tks-banner .tks-dk-changes-list { display: grid; grid-template-columns: minmax(80px, max-content) minmax(0, 1fr); gap: 4px 12px; padding: 0 12px 10px; line-height: 1.4; }
+#tks-banner .tks-dk-k { color: var(--bn-mut); }
+#tks-banner .tks-dk-sec { display: flex; flex-direction: column; gap: 8px; }
+#tks-banner .tks-dk-h { margin: 2px 0 0; font-family: var(--monoFontFamily, ui-monospace, monospace); font-size: .78em; font-weight: 700; letter-spacing: .14em; text-transform: uppercase; color: var(--bn-mut); }
+
+/* the cast cards: a head you click to open; health always shows */
+#tks-banner .tks-dk-card { background: var(--bn-card); border: 1px solid var(--bn-rule); border-radius: var(--bn-r-lg); }
+#tks-banner .tks-dk-card.is-changed { border-color: var(--bn-a); }
+html.tks-bn-glow #tks-banner .tks-dk-card.is-changed { box-shadow: 0 0 10px color-mix(in srgb, var(--bn-a) 18%, transparent); }
+#tks-banner .tks-dk-card-head {
+  display: flex; align-items: center; gap: 10px; width: 100%; box-sizing: border-box;
+  padding: 9px 12px; background: none; border: 0; color: inherit; font: inherit; text-align: left; cursor: pointer;
+}
+#tks-banner .tks-dk-card-head:focus-visible { outline: 2px solid var(--bn-a); outline-offset: -2px; border-radius: var(--bn-r-lg); }
+#tks-banner .tks-dk-card.is-changed .tks-dk-av { box-shadow: 0 0 0 2px var(--bn-a); }
+#tks-banner .tks-dk-card-name { font-weight: 700; white-space: nowrap; }
+#tks-banner .tks-dk-card-sum { flex: 1; min-width: 0; color: var(--bn-mut); font-size: .84em; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+#tks-banner .tks-dk-card.is-open .tks-dk-card-sum { visibility: hidden; }
+#tks-banner .tks-dk-chev { color: var(--bn-mut); font-size: .75em; transition: transform .15s ease; }
+#tks-banner .tks-dk-card.is-open .tks-dk-chev { transform: rotate(180deg); }
+#tks-banner .tks-dk-card-body { display: none; padding: 0 12px 11px; }
+#tks-banner .tks-dk-card.is-open .tks-dk-card-body { display: flex; flex-direction: column; gap: 8px; }
+#tks-banner .tks-dk-rows { display: grid; grid-template-columns: 66px minmax(0, 1fr); gap: 5px 10px; font-size: .88em; line-height: 1.45; }
+#tks-banner .tks-dk-v.is-changed { color: color-mix(in srgb, var(--bn-chg) 75%, var(--bn-text)); }
+#tks-banner .tks-dk-health {
+  display: flex; align-items: flex-start; gap: 8px; margin: 0 12px 9px; padding: 6px 9px;
+  font-size: .86em; line-height: 1.4; color: color-mix(in srgb, #ff6b81 55%, var(--bn-text));
+  background: color-mix(in srgb, #ff6b81 9%, transparent); border: 1px solid color-mix(in srgb, #ff6b81 50%, transparent); border-radius: var(--bn-r);
+}
+#tks-banner .tks-dk-health > i { margin-top: 3px; color: #ff6b81; }
+#tks-banner .tks-dk-health.is-changed { border-color: #ff6b81; }
+#tks-banner .tks-dk-sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+#tks-banner .tks-dk-thought {
+  display: flex; align-items: flex-start; gap: 8px; padding: 7px 9px;
+  font: inherit; font-size: .86em; line-height: 1.45; font-style: italic; text-align: left;
+  color: color-mix(in srgb, #b9a8ff 60%, var(--bn-text));
+  background: color-mix(in srgb, #b9a8ff 7%, transparent); border: 1px dashed color-mix(in srgb, #b9a8ff 50%, transparent); border-radius: var(--bn-r);
+}
+#tks-banner .tks-dk-thought > i { margin-top: 3px; color: #b9a8ff; font-style: normal; }
+#tks-banner .tks-dk-thought > span { flex: 1; }
+#tks-banner button.tks-dk-thought { font-style: normal; cursor: pointer; align-items: center; }
+#tks-banner .tks-dk-link { padding: 0; background: none; border: 0; color: var(--bn-mut); font: inherit; font-style: normal; text-decoration: underline; cursor: pointer; }
+/* NPCs: one folded line, opening to compact cards (or names) */
+#tks-banner .tks-dk-npctoggle {
+  display: flex; align-items: center; gap: 8px; width: 100%; box-sizing: border-box; padding: 8px 12px;
+  background: none; border: 1px dashed var(--bn-rule); border-radius: var(--bn-r-lg); color: var(--bn-mut); font: inherit; font-size: .88em; text-align: left; cursor: pointer;
+}
+#tks-banner .tks-dk-npctoggle > span { flex: 1; min-width: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+#tks-banner .tks-dk-npctoggle b { color: var(--bn-text); font-weight: 600; }
+#tks-banner .tks-dk-npctoggle > i { font-size: .75em; transition: transform .15s ease; }
+#tks-banner .tks-dk-npcs.is-open .tks-dk-npctoggle > i { transform: rotate(90deg); }
+#tks-banner .tks-dk-npctoggle:hover, #tks-banner .tks-dk-npctoggle:focus-visible { border-color: var(--bn-a); outline: none; }
+#tks-banner .tks-dk-npc-list { display: none; flex-direction: column; gap: 6px; }
+#tks-banner .tks-dk-npcs.is-open .tks-dk-npc-list { display: flex; }
+#tks-banner .tks-dk-npcnames { display: flex; flex-wrap: wrap; gap: 6px; }
+#tks-banner .tks-dk-npcname[aria-pressed="true"] { border-color: var(--bn-a); color: var(--bn-a); }
+#tks-banner .tks-dk-card.is-npc { border-style: dashed; }
+#tks-banner .tks-dk-card.is-npc .tks-dk-card-head { padding: 6px 10px; }
+#tks-banner .tks-dk-npcname { display: inline-flex; align-items: center; gap: 6px; padding: 3px 10px; background: var(--bn-soft); border: 1px solid var(--bn-rule); border-radius: 999px; color: inherit; font: inherit; font-size: .88em; cursor: pointer; }
+
+/* the chat makes room for the tab as well (set in --tks-bn-dock-used) */
+@media (max-width: 1000px) { #tks-banner .tks-dk-tab { display: none; } }
+
+/* =====================================================================
+   1.7: the weather layer, behind the chat (Layout → Weather behind the
+   chat). --wx-k is its strength: subtle, full, and fainter indoors.
+   ===================================================================== */
+#tks-weather {
+  --wx-ink: #d4dcec;
+  position: fixed; inset: 0; z-index: 1; pointer-events: none; overflow: hidden;
+  opacity: var(--wx-k, .55);
+}
+#tks-weather.is-tinted { --wx-ink: color-mix(in srgb, var(--tks-accent, var(--lrt-accent, var(--SmartThemeQuoteColor, #d4dcec))) 32%, #d4dcec); }
+#tks-weather > i { position: absolute; display: block; }
+/* rain */
+#tks-weather .tks-wx-drop { top: -60px; width: 1.5px; height: 56px; background: linear-gradient(transparent, color-mix(in srgb, var(--wx-ink) 85%, transparent)); animation: tks-wx-fall linear infinite; }
+@keyframes tks-wx-fall { to { transform: translate3d(-40px, calc(100vh + 80px), 0); } }
+#tks-weather .tks-wx-flash { inset: 0; background: color-mix(in srgb, var(--wx-ink) 60%, white); opacity: 0; animation: tks-wx-flash 11s linear infinite; }
+@keyframes tks-wx-flash { 0%, 93%, 96.5%, 100% { opacity: 0; } 94% { opacity: .22; } 95% { opacity: .04; } 95.8% { opacity: .16; } }
+/* snow: falls, and sways on its own */
+#tks-weather .tks-wx-flake { top: -12px; border-radius: 50%; background: color-mix(in srgb, var(--wx-ink) 70%, white); opacity: .85; animation-name: tks-wx-snow, tks-wx-sway; animation-timing-function: linear, ease-in-out; animation-iteration-count: infinite; animation-direction: normal, alternate; }
+@keyframes tks-wx-snow { to { top: calc(100% + 12px); } }
+@keyframes tks-wx-sway { from { transform: translateX(-14px); } to { transform: translateX(14px); } }
+/* mist: wide soft bands drifting */
+#tks-weather .tks-wx-band { left: -30%; width: 160%; height: 22%; background: radial-gradient(ellipse 50% 50% at 50% 50%, color-mix(in srgb, var(--wx-ink) 22%, transparent), transparent 70%); animation: tks-wx-drift ease-in-out infinite alternate; }
+@keyframes tks-wx-drift { from { transform: translateX(-8%); } to { transform: translateX(8%); } }
+/* clear night: stars that twinkle; clear day: a low sun glow in the corner */
+#tks-weather .tks-wx-star { width: 2px; height: 2px; border-radius: 50%; background: color-mix(in srgb, var(--wx-ink) 50%, white); animation: tks-wx-twinkle ease-in-out infinite alternate; }
+@keyframes tks-wx-twinkle { from { opacity: .15; } to { opacity: .9; } }
+#tks-weather .tks-wx-sun { top: -18vmax; right: -14vmax; width: 52vmax; height: 52vmax; border-radius: 50%; background: radial-gradient(circle, color-mix(in srgb, #ffd27a 30%, transparent), transparent 62%); }
+/* the time of day: a warm glow low down at dawn and dusk, a cool shade at night */
+#tks-weather .tks-wx-glow { left: 0; right: 0; bottom: 0; height: 55%; background: radial-gradient(ellipse 70% 80% at 50% 110%, rgba(245, 150, 60, .28), transparent 70%); }
+#tks-weather.tks-wx-dawn .tks-wx-glow { background: radial-gradient(ellipse 70% 80% at 30% 110%, rgba(255, 180, 120, .26), transparent 70%); }
+#tks-weather .tks-wx-night { inset: 0; background: linear-gradient(180deg, rgba(20, 30, 70, .28), transparent 60%); }
+/* still: everything stops where it is (the negative delays spread it out); no lightning */
+#tks-weather.tks-wx-motion-still > i { animation-play-state: paused !important; }
+#tks-weather.tks-wx-motion-still .tks-wx-flash { display: none; }
+@media (prefers-reduced-motion: reduce) {
+  #tks-weather.tks-wx-motion-system > i { animation-play-state: paused !important; }
+  #tks-weather.tks-wx-motion-system .tks-wx-flash { display: none; }
+}
+
+/* =====================================================================
+   1.8: locks. A lock button beside each value in the dock (character
+   rows, health, location, weather and other scene lines); a locked one
+   stays lit. The "N locked fields" list holds every lock in the chat,
+   including those for characters who have left.
+   ===================================================================== */
+#tks-banner .tks-dk-rows.has-locks { grid-template-columns: 66px minmax(0, 1fr) 22px; }
+#tks-banner .tks-dk-lock {
+  flex-shrink: 0; align-self: start; width: 22px; height: 22px; padding: 0; margin: 0;
+  display: inline-flex; align-items: center; justify-content: center;
+  background: none; border: 0; border-radius: var(--bn-r-sm); cursor: pointer;
+  color: var(--bn-mut); opacity: .4; font-size: .78em;
+}
+#tks-banner .tks-dk-lock:hover, #tks-banner .tks-dk-lock:focus-visible { opacity: 1; color: var(--bn-a); outline: none; background: var(--bn-soft); }
+#tks-banner .tks-dk-lock.is-on { opacity: 1; color: var(--bn-a); }
+#tks-banner .tks-dk-place > .tks-dk-lock, #tks-banner .tks-dk-health > .tks-dk-lock { align-self: center; margin-left: auto; }
+#tks-banner .tks-dk-health > .tks-dk-lock { color: inherit; }
+#tks-banner .tks-dk-place.is-weather > span:not(.tks-bn-dot) { flex-direction: column-reverse; }
+#tks-banner .tks-dk-locks { border: 1px solid var(--bn-line); border-radius: var(--bn-r-lg); background: var(--bn-soft); font-size: .9em; }
+#tks-banner .tks-dk-locks > summary { display: flex; align-items: center; gap: 8px; padding: 8px 12px; list-style: none; cursor: pointer; color: var(--bn-a); font-weight: 600; }
+#tks-banner .tks-dk-locks > summary::-webkit-details-marker { display: none; }
+#tks-banner .tks-dk-locks-list { display: grid; grid-template-columns: minmax(80px, max-content) minmax(0, 1fr) 22px; gap: 4px 10px; padding: 0 12px 10px; line-height: 1.4; }
+
+/* =====================================================================
+   1.9: the dock's cast design (Layout → Dock design: Cast). The place
+   as the title with tabs under it (after Character Workspace), the main
+   cast as portrait tiles (after Persona Library), NPCs as pills. Every
+   colour, font and corner comes from the theme through --bn-*.
+   ===================================================================== */
+#tks-banner.tks-dkc { border-color: var(--bn-rule); }
+html.tks-bn-glow #tks-banner.tks-dkc { box-shadow: var(--bn-shadow); }
+#tks-banner.tks-dkc .tks-dk-tab { border-color: var(--bn-rule); }
+html.tks-bn-glow #tks-banner.tks-dkc .tks-dk-tab { box-shadow: -4px 0 12px color-mix(in srgb, #000 25%, transparent); }
+#tks-banner.tks-dkc .tks-dk-mono { font-family: inherit; }
+#tks-banner.tks-dkc .tks-dk-h { font-family: inherit; font-size: .84em; letter-spacing: 0; text-transform: none; }
+
+/* the head: the place as the title, then the tabs */
+#tks-banner.tks-dkc .tks-bn-head { display: block; padding: 0; min-height: 0; background: var(--bn-card); border-bottom: 1px solid var(--bn-rule); }
+#tks-banner .tks-dkc-top { display: flex; align-items: flex-start; gap: 8px; padding: 12px 10px 8px 16px; }
+#tks-banner .tks-dkc-titles { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 2px; }
+#tks-banner .tks-dkc-sup { color: var(--bn-mut); font-size: .76em; font-weight: 600; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+#tks-banner .tks-dkc-title { display: flex; align-items: center; gap: 8px; font-family: var(--bn-head); font-size: 1.45em; font-weight: 600; line-height: 1.2; overflow-wrap: anywhere; }
+#tks-banner .tks-dkc-sub { color: var(--bn-mut); font-size: .8em; line-height: 1.35; }
+#tks-banner .tks-dkc-sub .tks-dk-chg { font-size: 1em; }
+#tks-banner.tks-dkc .tks-bn-head .tks-dkc-tool { flex-shrink: 0; width: 36px; height: 36px; border: 1px solid var(--bn-rule); border-radius: var(--bn-r-lg); background: var(--bn-bg); }
+#tks-banner .tks-dkc-tabs { display: flex; gap: 2px; padding: 0 10px; }
+#tks-banner .tks-dkc-tab {
+  display: inline-flex; align-items: center; gap: 6px; min-height: 40px; padding: 0 11px; margin-bottom: -1px;
+  background: none; border: 0; border-bottom: 2px solid transparent; color: var(--bn-mut);
+  font: inherit; font-size: .88em; font-weight: 600; cursor: pointer;
+}
+#tks-banner .tks-dkc-tab:hover { color: var(--bn-text); }
+#tks-banner .tks-dkc-tab.is-on { color: var(--bn-text); border-bottom-color: var(--bn-a); }
+#tks-banner .tks-dkc-tab:focus-visible { outline: 2px solid var(--bn-a); outline-offset: -2px; border-radius: var(--bn-r); }
+#tks-banner .tks-dkc-badge { padding: 0 7px; border-radius: 999px; background: var(--bn-chg); color: var(--lrt-accent-ink, var(--bn-bg)); font-size: .82em; font-weight: 700; line-height: 1.5; }
+#tks-banner.tks-dkc .tks-bn-body { padding: 14px; gap: 12px; }
+#tks-banner .tks-dkc-sec { display: flex; flex-direction: column; gap: 8px; }
+#tks-banner .tks-dkc-empty, #tks-banner .tks-dkc-note { margin: 0; color: var(--bn-mut); font-size: .88em; }
+
+/* the portrait tiles */
+#tks-banner .tks-dkc-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(104px, 1fr)); gap: 6px; grid-auto-flow: row dense; }
+/* 1.11.2: the open card follows its portrait in the grid and takes a whole row; "dense" lets the
+   rest of that row's portraits fill in before it, so the card sits under the row it belongs to */
+#tks-banner .tks-dkc-grid > .tks-dkc-detail { grid-column: 1 / -1; margin: 2px 0; }
+#tks-banner .tks-dkc-tile {
+  position: relative; aspect-ratio: 2 / 3; padding: 0; overflow: hidden; display: block; width: 100%;
+  border: 1px solid var(--bn-rule); border-radius: var(--bn-r-lg); background: var(--bn-card);
+  color: #fff; font: inherit; text-align: left; cursor: pointer;
+  transition: transform var(--lrt-fast, 150ms) ease, border-color var(--lrt-fast, 150ms) ease;
+}
+#tks-banner .tks-dkc-tile:hover { transform: translateY(-2px); border-color: var(--bn-line); }
+#tks-banner .tks-dkc-tile:focus-visible { outline: 2px solid var(--bn-a); outline-offset: 2px; }
+#tks-banner .tks-dkc-tile.is-sel { border: 2px solid var(--bn-a); }
+#tks-banner .tks-dkc-img { position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; background: linear-gradient(170deg, hsl(var(--dk-hue, 30) 32% 34%), hsl(var(--dk-hue, 30) 30% 12%) 75%); }
+#tks-banner .tks-dkc-img > b { font-size: 2.2em; font-weight: 700; opacity: .75; }
+#tks-banner .tks-dkc-img > img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: center 18%; }
+#tks-banner .tks-dkc-tile > .tks-bn-dot { position: absolute; top: 7px; right: 7px; width: 9px; height: 9px; box-shadow: 0 0 0 2px rgb(0 0 0 / .55); }
+#tks-banner .tks-dkc-hurt { position: absolute; top: 6px; left: 6px; display: inline-flex; align-items: center; gap: 4px; padding: 2px 7px; border-radius: 999px; background: rgb(120 20 36 / .88); color: #ffd4da; font-size: .7em; font-weight: 600; }
+#tks-banner .tks-dkc-cap { position: absolute; inset: auto 0 0 0; display: flex; flex-direction: column; padding: 24px 8px 7px; background: linear-gradient(to top, rgb(0 0 0 / .88), transparent); line-height: 1.25; }
+#tks-banner .tks-dkc-cap > b { font-size: .9em; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+#tks-banner .tks-dkc-cap > small { font-size: .7em; color: rgb(255 255 255 / .82); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+
+/* the picked character's details */
+#tks-banner .tks-dkc-detail { display: flex; flex-direction: column; gap: 8px; padding: 10px 12px 12px; background: var(--bn-card); border: 1px solid var(--bn-line); border-radius: var(--bn-r-lg); }
+#tks-banner .tks-dkc-detail.is-npc { border-color: var(--bn-rule); }
+#tks-banner .tks-dkc-dhead { display: flex; align-items: center; gap: 8px; min-height: 32px; }
+#tks-banner .tks-dkc-dname { font-family: var(--bn-head); font-weight: 700; font-size: 1.05em; color: var(--bn-a); }
+#tks-banner .tks-dkc-detail.is-npc .tks-dkc-dname { color: var(--bn-text); }
+#tks-banner .tks-dkc-dhead .tks-bn-btn { width: 30px; height: 30px; border-color: transparent; }
+#tks-banner .tks-dkc-thbtn { display: inline-flex; align-items: center; gap: 6px; height: 30px; padding: 0 11px; border-radius: 999px; border: 1px solid color-mix(in srgb, #b9a8ff 45%, transparent); background: none; color: color-mix(in srgb, #b9a8ff 70%, var(--bn-text)); font: inherit; font-size: .78em; cursor: pointer; }
+#tks-banner .tks-dkc-thbtn.is-on, #tks-banner .tks-dkc-thbtn:hover { background: color-mix(in srgb, #b9a8ff 12%, transparent); }
+#tks-banner .tks-dkc-detail .tks-dk-health { margin: 0; }
+#tks-banner .tks-dkc-detail .tks-dk-thought { margin: 0; }
+#tks-banner .tks-dkc-fields { display: flex; flex-direction: column; gap: 9px; font-size: .88em; line-height: 1.45; }
+#tks-banner .tks-dkc-fl { display: flex; align-items: center; gap: 6px; min-height: 20px; }
+#tks-banner .tks-dkc-fl > span { flex: 1; font-size: .76em; font-weight: 700; letter-spacing: .06em; text-transform: uppercase; color: var(--bn-mut); }
+#tks-banner .tks-dkc-fl > .tks-dk-lock { width: 24px; height: 20px; }
+#tks-banner .tks-dkc-fv.is-changed { color: color-mix(in srgb, var(--bn-chg) 75%, var(--bn-text)); }
+
+/* NPCs: pills, details on click */
+#tks-banner .tks-dkc-pills { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; }
+#tks-banner .tks-dkc-plabel { margin-right: 2px; color: var(--bn-mut); font-size: .84em; font-weight: 700; }
+#tks-banner .tks-dkc-pill { display: inline-flex; align-items: center; gap: 6px; min-height: 30px; padding: 0 12px; border-radius: 999px; border: 1px solid var(--bn-rule); background: none; color: var(--bn-mut); font: inherit; font-size: .84em; cursor: pointer; }
+#tks-banner .tks-dkc-pill:hover { color: var(--bn-text); border-color: var(--bn-line); }
+#tks-banner .tks-dkc-pill.is-on { color: var(--bn-text); border-color: var(--bn-a); background: var(--bn-soft); font-weight: 600; }
+#tks-banner .tks-dkc-pill:focus-visible { outline: 2px solid var(--bn-a); outline-offset: 1px; }
+
+/* the Changes tab */
+#tks-banner .tks-dkc-changes { display: flex; flex-direction: column; gap: 8px; font-size: .9em; }
+#tks-banner .tks-dkc-changes .tks-dk-changes-list { padding: 0; }
+
+/* the Scene tab */
+#tks-banner.tks-dkc .tks-dk-status .tks-dk-tile { height: 86px; }
+#tks-banner .tks-dkc-clock { flex-direction: row; gap: 12px; }
+#tks-banner .tks-dkc-clocktext { display: flex; flex-direction: column; align-items: flex-start; line-height: 1.3; }
+#tks-banner .tks-dkc-clocktext > b { font-size: 1.1em; }
+#tks-banner .tks-dkc-who { display: flex; flex-wrap: wrap; gap: 6px; }
+#tks-banner .tks-dkc-chip { display: inline-flex; align-items: center; gap: 6px; min-height: 28px; padding: 0 10px; border-radius: 999px; border: 1px solid var(--bn-rule); color: var(--bn-mut); font-size: .84em; }
+#tks-banner .tks-dkc-chip.is-main { padding-left: 3px; border-color: var(--bn-line); background: var(--bn-card); color: var(--bn-text); }
+#tks-banner .tks-dkc-locks { padding: 0; font-size: .88em; }
+#tks-banner .tks-dkc-clip { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+#tks-banner .tks-dkc-show { display: flex; align-items: center; gap: 8px; margin-top: 4px; padding-top: 10px; border-top: 1px solid var(--bn-rule); color: var(--bn-mut); font-size: .84em; }
+#tks-banner .tks-dkc-show > span:first-child { margin-right: auto; }
+#tks-banner .tks-dkc-show .tks-bn-btn { width: 32px; height: 32px; }
+
+/* the rail and avatars: tall and rounded, like the chat's portraits */
+#tks-banner.tks-dkc .tks-dk-av.is-xs { width: 18px; height: 26px; border-radius: 6px; }
+#tks-banner.tks-dkc .tks-dk-stack > .tks-dk-av + .tks-dk-av { margin-left: -6px; }
+@media (prefers-reduced-motion: reduce) { #tks-banner .tks-dkc-tile { transition: none; } #tks-banner .tks-dkc-tile:hover { transform: none; } }
+
+/* 1.9.1: which message's tracker this is, and arrows to step through older ones */
+#tks-banner .tks-dkc-bar { display: flex; align-items: center; gap: 8px; padding: 8px 10px 0 12px; }
+#tks-banner .tks-dkc-nav { flex: 1; display: flex; align-items: center; gap: 4px; min-width: 0; }
+#tks-banner.tks-dkc .tks-bn-head .tks-dkc-arrow { width: 32px; height: 32px; border-color: transparent; }
+#tks-banner.tks-dkc .tks-bn-head .tks-dkc-arrow:disabled { opacity: .35; cursor: default; }
+#tks-banner .tks-dkc-post { min-width: 3ch; padding: 2px 8px; border-radius: 999px; background: var(--bn-bg); border: 1px solid var(--bn-rule); font-size: .82em; font-weight: 700; text-align: center; font-variant-numeric: tabular-nums; }
+#tks-banner .tks-dkc-post:focus-visible { outline: 2px solid var(--bn-a); outline-offset: 1px; }
+#tks-banner .tks-dkc-now { margin-left: 4px; color: var(--bn-mut); font-size: .76em; }
+#tks-banner .tks-dkc-latest { display: inline-flex; align-items: center; gap: 6px; height: 30px; margin-left: 6px; padding: 0 11px; border-radius: 999px; border: 1px solid var(--bn-a); background: var(--bn-soft); color: var(--bn-text); font: inherit; font-size: .78em; font-weight: 600; cursor: pointer; }
+#tks-banner .tks-dkc-latest:hover { background: color-mix(in srgb, var(--bn-a) 22%, transparent); }
+#tks-banner .tks-dkc-latest:focus-visible { outline: 2px solid var(--bn-a); outline-offset: 1px; }
+#tks-banner.tks-dkc .tks-dkc-top { padding-top: 4px; }
+/* looking back: the title line says so */
+#tks-banner.tks-dkc.is-old .tks-bn-head { background: color-mix(in srgb, var(--bn-a) 7%, var(--bn-card)); }
+
+/* 1.9.2: open over the chat: a shadow separates the dock from the messages under it */
+html.tks-bn-dock-over #tks-banner.tks-bn-mode-dock { box-shadow: -14px 0 32px rgb(0 0 0 / .45); }
+html.tks-bn-dock-over #tks-banner.tks-bn-mode-dock.is-left { box-shadow: 14px 0 32px rgb(0 0 0 / .45); }
+
+/* =====================================================================
+   1.10: thoughts in every design, and the portrait picker.
+   ===================================================================== */
+/* a value hidden behind its button; the button borrows the text colour, so every style keeps its look */
+.tks-th { display: inline; }
+.tks-th-btn {
+  display: inline-flex; align-items: center; gap: .4em;
+  margin: 0; padding: .05em .55em; font: inherit; font-size: .9em; line-height: 1.4;
+  color: inherit; opacity: .8; cursor: pointer;
+  background: color-mix(in srgb, currentColor 7%, transparent);
+  border: 1px dashed color-mix(in srgb, currentColor 40%, transparent); border-radius: var(--lrt-radius-sm, 4px);
+}
+.tks-th-btn:hover, .tks-th-btn:focus-visible { opacity: 1; border-style: solid; }
+.tks-th-btn i { font-size: .85em; }
+.tks-th.is-shown .tks-th-btn { margin-right: .5em; }
+.tks-th-text { font-style: italic; }
+.tks-th.is-shown:not(:has(.tks-th-btn)) .tks-th-text { opacity: .92; }
+.mes_tracker .trk-thought .trk-v { min-width: 0; }
+
+/* portrait buttons in the docks */
+#tks-banner .tks-dk-ppbtn { display: inline-flex; align-items: center; gap: 6px; margin-top: 6px; }
+
+/* the picker */
+#tks-pp {
+  position: fixed; inset: 0; z-index: 10060;
+  display: flex; align-items: center; justify-content: center;
+  background: color-mix(in srgb, var(--SmartThemeShadowColor, #000) 55%, transparent);
+  --pp-a: var(--tks-accent, var(--lrt-accent, var(--SmartThemeQuoteColor, currentColor)));
+  --pp-bg: var(--lrt-surface, var(--SmartThemeBlurTintColor, Canvas));
+  --pp-text: var(--lrt-text, var(--SmartThemeBodyColor, CanvasText));
+}
+#tks-pp .tks-pp-win {
+  width: min(640px, calc(100vw - 24px)); max-height: min(80dvh, 720px);
+  display: flex; flex-direction: column; overflow: hidden;
+  color: var(--pp-text); background: var(--pp-bg); background: rgb(from var(--pp-bg) r g b / max(alpha, .97));
+  border: 1px solid var(--pp-a); border-radius: var(--lrt-radius-lg, 10px);
+  box-shadow: var(--lrt-shadow, 0 16px 40px rgb(0 0 0 / .5));
+}
+#tks-pp .tks-pp-head { display: flex; align-items: center; gap: 8px; padding: 10px 12px; border-bottom: 1px solid color-mix(in srgb, var(--pp-a) 40%, transparent); }
+#tks-pp .tks-pp-head b { font-family: var(--lrt-font-head, inherit); color: var(--pp-a); }
+#tks-pp .tks-bn-gap { flex: 1 1 auto; }
+#tks-pp .tks-bn-btn { width: 30px; height: 30px; display: inline-flex; align-items: center; justify-content: center; background: none; color: inherit; border: 1px solid transparent; border-radius: 6px; cursor: pointer; }
+#tks-pp .tks-bn-btn:hover, #tks-pp .tks-bn-btn:focus-visible { border-color: var(--pp-a); }
+#tks-pp .tks-pp-body { overflow: auto; padding: 12px; }
+#tks-pp .tks-pp-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(110px, 1fr)); gap: 10px; }
+#tks-pp .tks-pp-pick {
+  display: flex; flex-direction: column; gap: 4px; padding: 4px; margin: 0;
+  font: inherit; font-size: .8em; color: inherit; text-align: center; cursor: pointer;
+  background: color-mix(in srgb, var(--pp-text) 5%, transparent);
+  border: 2px solid transparent; border-radius: var(--lrt-radius, 8px);
+}
+#tks-pp .tks-pp-pick:hover, #tks-pp .tks-pp-pick:focus-visible { border-color: color-mix(in srgb, var(--pp-a) 60%, transparent); }
+#tks-pp .tks-pp-pick.is-on { border-color: var(--pp-a); }
+#tks-pp .tks-pp-pick img, #tks-pp .tks-pp-img { width: 100%; aspect-ratio: 2 / 3; object-fit: cover; object-position: 50% 15%; border-radius: calc(var(--lrt-radius, 8px) - 3px); display: block; }
+#tks-pp .tks-pp-img { display: flex; align-items: center; justify-content: center; overflow: hidden; background: color-mix(in srgb, var(--pp-a) 15%, transparent); font-size: 2em; }
+#tks-pp .tks-pp-pick > span:last-child { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; opacity: .85; }
+#tks-pp .tks-pp-note { margin: 10px 0 0; font-size: .85em; opacity: .8; }
+#tks-pp code { font-size: .95em; }
+
+/* 1.11: the picker's two sources, where a pick applies, and adding pictures */
+#tks-pp .tks-pp-scope { display: flex; flex-wrap: wrap; gap: 6px 18px; margin: 0 0 12px; padding: 8px 10px; border: 1px solid color-mix(in srgb, var(--pp-text) 15%, transparent); border-radius: var(--lrt-radius, 8px); }
+#tks-pp .tks-pp-scope legend { padding: 0 4px; font-size: .8em; opacity: .75; }
+#tks-pp .tks-pp-scope label { display: inline-flex; align-items: center; gap: 6px; cursor: pointer; font-size: .9em; }
+#tks-pp .tks-pp-h { margin: 14px 0 8px; font-size: .85em; font-weight: 700; letter-spacing: .06em; text-transform: uppercase; color: var(--pp-a); }
+#tks-pp .tks-pp-h small { text-transform: none; letter-spacing: 0; font-weight: 400; opacity: .75; color: var(--pp-text); }
+#tks-pp .tks-pp-add { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 14px; margin-top: 12px; }
+#tks-pp .tks-pp-upload { display: inline-flex; align-items: center; gap: 6px; cursor: pointer; margin: 0; }
+#tks-pp .tks-pp-upload.is-busy { opacity: .6; pointer-events: none; }
+#tks-pp .tks-pp-nameit { display: inline-flex; align-items: center; gap: 6px; font-size: .85em; cursor: pointer; }
+
+/* ------------------------------------------------ 1.12: Elsewhere (whereabouts) --- */
+#tks-banner .tks-away { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 4px; }
+#tks-banner .tks-away-row {
+  display: grid; grid-template-columns: auto minmax(4.5em, auto) 1fr auto; align-items: center; gap: 8px;
+  padding: 5px 10px 5px 5px; border: 1px solid var(--bn-rule); border-radius: var(--bn-r-lg); background: var(--bn-card);
+}
+#tks-banner .tks-away-row.is-changed { border-color: var(--bn-a); }
+#tks-banner .tks-away-ico { width: 24px; text-align: center; color: var(--bn-mut); }
+#tks-banner .tks-away-name { font-weight: 600; color: var(--bn-text); white-space: nowrap; }
+#tks-banner .tks-away-place { display: flex; flex-direction: column; min-width: 0; line-height: 1.25; }
+#tks-banner .tks-away-place > b { font-weight: 500; color: var(--bn-text); overflow-wrap: anywhere; }
+#tks-banner .tks-away-place > small { color: var(--bn-mut); font-size: .82em; overflow-wrap: anywhere; }
+#tks-banner .tks-away-foot { display: flex; align-items: center; gap: 8px; margin-top: 6px; color: var(--bn-mut); font-size: .8em; }
+#tks-banner .tks-away-foot > span { flex: 1; }
+#tks-banner .tks-dk-awaybox .tks-away { padding: 6px 0 2px; }
+#tks-banner .tks-bn-awaysec { margin-top: 8px; }
+#tks-banner .tks-bn-awaypill { cursor: pointer; }
+#tks-banner .tks-bn-awaypill > i { margin-right: .3em; opacity: .8; }
+#tks-banner .tks-dkc-tab > .tks-bn-dot { margin-left: 5px; vertical-align: middle; }
