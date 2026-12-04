@@ -8,7 +8,7 @@
 // fold button's text and open state. Switching the style to Off removes it all.
 
 const MODULE = 'trackerStyles';
-const VERSION = '1.12.1';
+const VERSION = '1.13.2';
 
 // ------------------------------------------------------------ options ---
 const COLOURS = {
@@ -461,13 +461,16 @@ function bnMainCast() {
 }
 // 1.12.1: the "Also track:" line (people kept in Whereabouts while off-screen), read like the main cast
 const BN_ALSO = /also\s+track(?:ed)?\s*:\s*([^\]\}\n]+)/i;
-function bnAlsoTrack() {
+// 1.13: the "Supporting characters:" line (the middle tier, the SupportingCast group)
+const BN_SUPPORT = /support(?:ing)?\s+(?:characters?|cast)\s*:\s*([^\]\}\n]+)/i;
+const bnSupportCast = () => bnAlsoTrack(BN_SUPPORT);
+function bnAlsoTrack(re = BN_ALSO) {
     try {
         const c = ctx();
-        let m = String(c.chatMetadata?.note_prompt || '').match(BN_ALSO);
+        let m = String(c.chatMetadata?.note_prompt || '').match(re);
         if (!m && !c.groupId && c.characterId != null) {
             const file = String(c.characters?.[c.characterId]?.avatar || '').replace(/\.[^.]+$/, '');
-            m = String(c.extensionSettings?.note?.chara?.find(n => n.name === file)?.prompt || '').match(BN_ALSO);
+            m = String(c.extensionSettings?.note?.chara?.find(n => n.name === file)?.prompt || '').match(re);
         }
         if (!m) return null;
         const list = m[1].split(/\s*(?:,|;|\/|&|\band\b)\s*/i).map(n => n.replace(/^[\s"'`*_-]+|[\s"'`*_.!-]+$/g, '').trim()).filter(Boolean);
@@ -530,7 +533,7 @@ function bnModel(tracker, prev) {
             if (bnBlank(v)) continue;
             if (/elapsed|passed/i.test(f.name)) { m.elapsed = String(v).trim(); continue; }
             // 1.12: off-screen whereabouts ("Name: place; Name: place") get their own list, not a place chip
-            if (BN_AWAY.test(f.name) && !m.away) { m.away = bnAway(f, v, pv, prev != null, [...(cast || []), ...(bnAlsoTrack() || [])]); m.changes.push(...m.away.changes); continue; }
+            if (BN_AWAY.test(f.name) && !m.away) { m.away = bnAway(f, v, pv, prev != null, [...(cast || []), ...(bnSupportCast() || []), ...(bnAlsoTrack() || [])]); m.changes.push(...m.away.changes); continue; }
             const kind = /weather/i.test(f.name) ? 'weather' : /locat|place|where|setting/i.test(f.name) ? 'location' : /time|date|clock|day/i.test(f.name) ? 'time' : 'other';
             const ch = changed(v, pv);
             m.chips.push({ kind, label, field: f.name, value: String(v).trim(), changed: ch });
@@ -563,10 +566,14 @@ function bnModel(tracker, prev) {
                 else for (const r of rows) if (r.changed) m.changes.push({ label: forEach ? (r.k ? `${name} · ${r.k}` : name) : r.k, value: r.v, hidden: DK_THOUGHT.test(r.key) });
             }
             const npcGroup = /npc/i.test(f.name);
-            if (cast && !npcGroup) cards.sort((a, b) => bnCastIndex(cast, a.name) - bnCastIndex(cast, b.name));   // stable: the rest keep their order
-            if (cards.length) m.groups.push({ label, field: f.name, npc: npcGroup, cards });
+            const supGroup = !npcGroup && /support/i.test(f.name);
+            const order = supGroup ? bnSupportCast() : cast;
+            if (order && !npcGroup) cards.sort((a, b) => bnCastIndex(order, a.name) - bnCastIndex(order, b.name));   // stable: the rest keep their order
+            if (cards.length) m.groups.push({ label, field: f.name, npc: npcGroup, support: supGroup, cards });
         }
     }
+    // 1.13: with a supporting group, the main one reads "Main cast"
+    if (m.groups.some(g => g.support)) for (const g of m.groups) if (!g.npc && !g.support && g.label === 'Characters') g.label = 'Main cast';
     return m;
 }
 
@@ -999,6 +1006,7 @@ function bnSetOpen(open) {
 }
 function bnBind(bar) {
     // the tiles dock remembers whether "changes this turn" is open
+    bar.addEventListener('toggle', e => { if (e.target.classList?.contains('tks-dkc-fixes')) dkFixesOpen = e.target.open; }, true);
     bar.addEventListener('toggle', e => { if (e.target.classList?.contains('tks-dk-changes') && !e.target.classList.contains('tks-dk-awaybox')) bnStore(DK_CHANGES_KEY, e.target.open); }, true);
     bar.addEventListener('keydown', e => {
         if ((e.key === 'Enter' || e.key === ' ') && e.target.classList?.contains('tks-bn-chips')) { e.preventDefault(); bnSetOpen(!bnOpen); }
@@ -1714,25 +1722,40 @@ function dkCastTab(m, s, d) {
     if (dkSel === undefined) dkSel = (d.marks && all.find(c => c.changed)?.name) || null;
     for (const g of mains) {
         const sel = g.cards.find(c => c.name === dkSel);
-        out.push(`<section class="tks-dkc-sec" aria-label="${esc(g.label === 'Characters' ? 'Main cast' : g.label)}">${mains.length > 1 || g.label !== 'Characters' ? `<h4 class="tks-dk-h">${esc(g.label)}</h4>` : ''}
+        out.push(`<section class="tks-dkc-sec tks-dkc-castsec${g.support ? ' is-support' : ''}" aria-label="${esc(g.label === 'Characters' ? 'Main cast' : g.label)}">${mains.length > 1 || g.label !== 'Characters' ? `<h4 class="tks-dk-h">${esc(g.label)}</h4>` : ''}
           <div class="tks-dkc-grid">${g.cards.map(c => dkPortrait(c, find, d, c === sel) + (c === sel ? dkDetail(sel, d, g.field, false) : '')).join('')}</div></section>`);
     }
     if (!mains.length) out.push('<p class="tks-dkc-empty">No main characters in this tracker.</p>');
     if (s.bannerNpcs !== 'hide') {
         for (const g of m.groups.filter(g => g.npc)) {
             const sel = g.cards.find(c => c.name === dkNpcSel);
-            out.push(`<section class="tks-dkc-sec tks-dkc-also" aria-label="${esc(g.label)}">
-              <div class="tks-dkc-pills"><span class="tks-dkc-plabel">Also here</span>${g.cards.map(c => `<button type="button" class="tks-dkc-pill${c === sel ? ' is-on' : ''}" data-bn="npc" data-name="${esc(c.name)}" aria-expanded="${c === sel}">${esc(c.name)}${d.dot(c.changed)}</button>`).join('')}</div>
+            out.push(`<section class="tks-dkc-sec tks-dkc-castsec tks-dkc-also" aria-label="${esc(g.label)}">
+              <h4 class="tks-dk-h">Also here</h4>
+              <div class="tks-dkc-pills">${g.cards.map(c => `<button type="button" class="tks-dkc-pill${c === sel ? ' is-on' : ''}" data-bn="npc" data-name="${esc(c.name)}" aria-expanded="${c === sel}">${esc(c.name)}${d.dot(c.changed)}</button>`).join('')}</div>
               ${sel ? dkDetail(sel, d, g.field, true) : ''}</section>`);
         }
     }
     return out.join('');
 }
-function dkChangesTab(m, d) {
-    if (!m.changes.length) return '<p class="tks-dkc-empty">Nothing changed in the latest message.</p>';
+// 1.13.2: what Tracker Enhanced's presence and cast checks fixed on this message (message.tracker_fixes,
+// [{kind: 'presence'|'cast', text}]), listed under the changes instead of popping up
+let dkFixesOpen = false;   // session only
+function dkFixesOf(idx) {
+    try { const f = ctx().chat?.[idx]?.tracker_fixes; return Array.isArray(f) ? f.filter(x => x && x.text) : []; } catch { return []; }
+}
+function dkFixesHtml(fixes) {
+    if (!fixes.length) return '';
+    const label = k => (k === 'cast' ? 'Group' : 'Presence');
+    return `<details class="tks-dkc-fixes"${dkFixesOpen ? ' open' : ''}><summary><i class="fa-solid fa-chevron-right" aria-hidden="true"></i>Tracker corrections · ${fixes.length}</summary>
+        <div class="tks-dk-changes-list">${fixes.map(f => `<span class="tks-dk-k">${esc(label(f.kind))}</span><span>${esc(f.text)}</span>`).join('')}</div>
+        <p class="tks-dkc-note">Fixed automatically after the tracker model answered.</p></details>`;
+}
+function dkChangesTab(m, d, fixes = []) {
+    const fx = dkFixesHtml(fixes);
+    if (!m.changes.length) return `<p class="tks-dkc-empty">Nothing changed in the latest message.</p>${fx}`;
     const shown = c => { const mm = String(c.label).match(/^(.*) · (.*)$/); return !mm || !DK_THOUGHT.test(mm[2]) || dkThShown(mm[1]); };
     return `<div class="tks-dkc-changes">${d.elapsed ? `<p class="tks-dkc-note">${esc(d.elapsed)} since the message before</p>` : ''}
-        <div class="tks-dk-changes-list">${m.changes.map(c => `<span class="tks-dk-k">${esc(c.label)}</span><span>${shown(c) ? esc(c.value) : '<em>(hidden)</em>'}</span>`).join('')}</div></div>`;
+        <div class="tks-dk-changes-list">${m.changes.map(c => `<span class="tks-dk-k">${esc(c.label)}</span><span>${shown(c) ? esc(c.value) : '<em>(hidden)</em>'}</span>`).join('')}</div>${fx}</div>`;
 }
 // Living World (optional): its "Off-screen" section for the Scene tab, and a signature so the dock redraws when events change
 function lwScene() { try { return window.LivingWorld?.sceneHtml?.() || ''; } catch (e) { console.warn('[Tracker Styles] Living World', e); return ''; } }
@@ -1811,7 +1834,7 @@ function dkCastRender(bar, m, s, mode) {
     const top = body.scrollTop;
     body.setAttribute('role', 'tabpanel');
     body.setAttribute('aria-label', DK_TABS.find(([k]) => k === t)[1]);
-    body.innerHTML = t === 'changes' ? dkChangesTab(m, d) : t === 'scene' ? dkSceneTab(m, s, d, mode) : t === 'away' ? `<section class="tks-dkc-sec" aria-label="Off-screen"><h4 class="tks-dk-h">Off-screen · ${m.away.items.length}</h4>${bnAwayList(m.away, d.marks, dkAvatarIndex(), true)}</section>` : dkCastTab(m, s, d);
+    body.innerHTML = t === 'changes' ? dkChangesTab(m, d, dkFixesOf(at)) : t === 'scene' ? dkSceneTab(m, s, d, mode) : t === 'away' ? `<section class="tks-dkc-sec" aria-label="Off-screen"><h4 class="tks-dk-h">Off-screen · ${m.away.items.length}</h4>${bnAwayList(m.away, d.marks, dkAvatarIndex(), true)}</section>` : dkCastTab(m, s, d);
     // an older tracker is for looking back: new locks belong to the latest one (the locked list can still unlock)
     if (at !== latest) for (const b of body.querySelectorAll('.tks-dk-lock:not(.tks-dkc-locks .tks-dk-lock)')) b.remove();
     rail.innerHTML = '';

@@ -1747,3 +1747,24 @@ html.tks-bn-dock-over #tks-banner.tks-bn-mode-dock.is-left { box-shadow: 14px 0 
 #tks-banner .tks-bn-awaypill { cursor: pointer; }
 #tks-banner .tks-bn-awaypill > i { margin-right: .3em; opacity: .8; }
 #tks-banner .tks-dkc-tab > .tks-bn-dot { margin-left: 5px; vertical-align: middle; }
+
+/* ------------------------------------------------ 1.13.1: cast tab sections --- */
+/* bigger "Main cast" / "Supporting cast" / "Also here" headings; NPC pills on their own line below */
+#tks-banner.tks-dkc .tks-dkc-castsec > .tks-dk-h { font-family: var(--bn-head, inherit); font-size: 1.06em; font-weight: 700; color: var(--bn-text); margin: 4px 0 2px; }
+#tks-banner .tks-dkc-also > .tks-dkc-pills { margin-top: 2px; }
+/* supporting cast: smaller portraits, four to a row */
+#tks-banner .tks-dkc-castsec.is-support > .tks-dkc-grid { grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 5px; }
+#tks-banner .tks-dkc-castsec.is-support .tks-dkc-img > b { font-size: 1.6em; }
+#tks-banner .tks-dkc-castsec.is-support .tks-dkc-cap { padding: 18px 6px 5px; }
+#tks-banner .tks-dkc-castsec.is-support .tks-dkc-cap > b { font-size: .8em; }
+#tks-banner .tks-dkc-castsec.is-support .tks-dkc-cap > small { font-size: .64em; }
+#tks-banner .tks-dkc-castsec.is-support .tks-dkc-hurt { top: 4px; left: 4px; padding: 1px 5px; font-size: .62em; }
+#tks-banner .tks-dkc-castsec.is-support .tks-dkc-tile > .tks-bn-dot { top: 5px; right: 5px; width: 8px; height: 8px; }
+
+/* ------------------------------------------------ 1.13.2: tracker corrections in the Changes tab --- */
+#tks-banner .tks-dkc-fixes { margin-top: 12px; padding-top: 8px; border-top: 1px solid var(--bn-rule); color: var(--bn-mut); font-size: .9em; }
+#tks-banner .tks-dkc-fixes > summary { list-style: none; cursor: pointer; display: flex; align-items: center; gap: 6px; font-weight: 600; }
+#tks-banner .tks-dkc-fixes > summary::-webkit-details-marker { display: none; }
+#tks-banner .tks-dkc-fixes > summary > i { font-size: .75em; transition: transform var(--lrt-fast, 150ms) ease; }
+#tks-banner .tks-dkc-fixes[open] > summary > i { transform: rotate(90deg); }
+#tks-banner .tks-dkc-fixes .tks-dk-changes-list { margin-top: 6px; }
