@@ -8,7 +8,7 @@
 // fold button's text and open state. Switching the style to Off removes it all.
 
 const MODULE = 'trackerStyles';
-const VERSION = '1.13.2';
+const VERSION = '1.13.5';
 
 // ------------------------------------------------------------ options ---
 const COLOURS = {
@@ -481,6 +481,8 @@ function bnCastIndex(list, name) {
     const n = String(name).trim().toLowerCase(), f = n.split(/\s+/)[0];
     let i = list.findIndex(x => x.toLowerCase() === n);
     if (i < 0) i = list.findIndex(x => { const xl = x.toLowerCase(), xf = xl.split(/\s+/)[0]; return xf === f && (xf === xl || f === n); });
+    // 1.13.5: "James Rhodes" in the list, tracked as "Rhodes" (Tracker Enhanced's name lorebook)
+    if (i < 0 && f === n) i = list.findIndex(x => { const w = x.toLowerCase().split(/\s+/); return w.length > 1 && w[w.length - 1] === n; });
     return i < 0 ? Infinity : i;
 }
 
@@ -1348,6 +1350,20 @@ async function ppUpload(files, name, nameThem) {
     return saved;
 }
 // the picker: this card's gallery, the shared portraits, the character's own avatar, and an upload
+// 1.13.3: the active character card's own picture (every member's in a group chat), full size, for the picker
+function ppCardPictures() {
+    try {
+        const c = ctx();
+        const chars = c.characters || [];
+        let list = [];
+        if (c.groupId) {
+            const g = (c.groups || []).find(x => String(x.id) === String(c.groupId));
+            list = (g?.members || []).map(av => chars.find(ch => ch.avatar === av)).filter(Boolean);
+        } else if (c.characterId != null && chars[c.characterId]) list = [chars[c.characterId]];
+        return list.filter(ch => ch.avatar && ch.avatar !== 'none')
+            .map(ch => ({ src: `/characters/${encodeURIComponent(ch.avatar)}`, name: ch.name || ch.avatar }));
+    } catch { return []; }
+}
 async function ppOpen(name) {
     document.getElementById('tks-pp')?.remove();
     const box = document.createElement('div');
@@ -1378,6 +1394,7 @@ async function ppOpen(name) {
             </fieldset>
             <div class="tks-pp-grid">
               ${tile('', pickedCard || pickedAll ? 'Back to automatic' : 'Automatic', `<span class="tks-pp-img">${own ? `<img src="${esc(own)}" alt="" loading="lazy">` : `<b>${esc(dkInitial(name))}</b>`}</span>`)}
+              ${ppCardPictures().map(p => tile(p.src, `${p.name}'s card`)).join('')}
             </div>
             <h4 class="tks-pp-h">This card's gallery${folders.length ? ` <small>(${esc(folders.join(', '))})</small>` : ''}</h4>
             ${ppGallery.items.length ? `<div class="tks-pp-grid">${ppGallery.items.map(i => tile(i.src, i.file)).join('')}</div>` : '<p class="tks-pp-note">No pictures yet. Add some with the Gallery: wand menu → Show Gallery.</p>'}
@@ -1547,6 +1564,16 @@ function lkBtn(path, value, label) {
     return `<button type="button" class="tks-dk-lock${on ? ' is-on' : ''}" data-bn="lock" data-path="${esc(JSON.stringify(path))}" data-value="${esc(value)}" aria-pressed="${on}" title="${on ? 'Locked: the tracker keeps this value. Click to unlock.' : 'Lock this value so the tracker keeps it'}" aria-label="${esc(name)}"><i class="fa-solid ${on ? 'fa-lock' : 'fa-lock-open'}" aria-hidden="true"></i></button>`;
 }
 const DK_HEALTH = /health|injur|wound|hurt|condition|ailment|status_?effects?/i;
+// 1.13.4: everyday effects of effort or weather ("Slightly sweaty from drill", "Winded", "Tired") stay
+// in the card, in a quieter style, but don't count as hurt. A value is minor when every part (split on
+// ";") names only such things; one real injury or illness anywhere makes the whole value count.
+const DK_MINOR = /\b(?:sweat\w*|flushed|red-faced|pink-cheeked|winded|out of breath|breathless|breathing (?:hard|heavily|fast)|catching (?:his|her|their) breath|panting|heart (?:racing|pounding)|pulse (?:racing|up|elevated)|adrenaline|tired|weary|sleepy|drowsy|yawning|jet-?lagged|damp|wet|soaked|rain-soaked|chilled|cold|warm|overheated|hungry|thirsty|stiff|muscles? (?:aching|burning|sore)|sore muscles|tipsy|mussed|disheveled|dishevelled)\b/i;
+const DK_SERIOUS = /\b(?:cuts?|gash\w*|bleed\w*|blood\w*|bruis\w*|broken|fractur\w*|sprain\w*|strain\w*|wound\w*|stab\w*|shot|burn\w*|sunburn\w*|concuss\w*|fever\w*|ill|illness|sick\w*|a cold|flu|nause\w*|vomit\w*|poison\w*|injur\w*|pain\w*|limp\w*|bandag\w*|stitch\w*|swoll\w*|faint\w*|unconscious|exhaust\w*|collaps\w*|shock|hypotherm\w*|frostbit\w*|drunk|migraine|headache|scrap\w*|graz\w*|welts?|dislocat\w*|bitten|bites?)\b/i;
+const dkMinorHealth = v => {
+    const parts = String(v || '').split(/\s*[;\n]\s*/).map(p => p.trim()).filter(Boolean);
+    return parts.length > 0 && parts.every(p => DK_MINOR.test(p) && !DK_SERIOUS.test(p));
+};
+const dkHealthRow = (r, marks, lock) => `<div class="tks-dk-health${dkMinorHealth(r.v) ? ' is-minor' : ''}${marks && r.changed ? ' is-changed' : ''}"><i class="fa-solid ${dkMinorHealth(r.v) ? 'fa-droplet' : 'fa-heart-pulse'}" aria-hidden="true"></i><span><span class="tks-dk-sr">${esc(dkLabel(r.key))}: </span>${esc(r.v)}</span>${lock}</div>`;
 const DK_THOUGHT = /thought|thinking|inner|mind/i;
 const DK_SUMMARY = /posture|position|doing|action|activity/i;
 function dkCard(c, find, d, npc, field) {
@@ -1564,7 +1591,7 @@ function dkCard(c, find, d, npc, field) {
           <span class="tks-dk-card-sum">${esc(summary)}</span>
           <i class="fa-solid fa-chevron-down tks-dk-chev" aria-hidden="true"></i>
         </button>
-        ${health.map(r => `<div class="tks-dk-health${marks && r.changed ? ' is-changed' : ''}"><i class="fa-solid fa-heart-pulse" aria-hidden="true"></i><span><span class="tks-dk-sr">${esc(dkLabel(r.key))}: </span>${esc(r.v)}</span>${field ? lkBtn([field, c.name, r.key], r.v, `${c.name}'s ${dkLabel(r.key).toLowerCase()}`) : ''}</div>`).join('')}
+        ${health.map(r => dkHealthRow(r, marks, field ? lkBtn([field, c.name, r.key], r.v, `${c.name}'s ${dkLabel(r.key).toLowerCase()}`) : '')).join('')}
         <div class="tks-dk-card-body">
           <div class="tks-dk-rows${field ? ' has-locks' : ''}">${rows.map(r => `<span class="tks-dk-k">${esc(dkLabel(r.key))}</span><span class="tks-dk-v${marks && r.changed ? ' is-changed' : ''}">${esc(r.v)}</span>${field && r.key ? lkBtn([field, c.name, r.key], r.v, `${c.name}'s ${dkLabel(r.key).toLowerCase()}`) : ''}`).join('')}</div>
           ${thought ? (shown
@@ -1684,7 +1711,7 @@ function dkHistory(at, latest) {
 const dkShort = v => { const t = String(v || '').split(/\s*[,;.]\s+|\s+—\s+/)[0].trim(); return t.length > 42 ? `${t.slice(0, 40).trim()}…` : t; };
 
 function dkPortrait(c, find, d, sel) {
-    const health = c.rows.filter(r => DK_HEALTH.test(r.key) && r.v);
+    const health = c.rows.filter(r => DK_HEALTH.test(r.key) && r.v && !dkMinorHealth(r.v));
     const pose = (c.rows.find(r => DK_SUMMARY.test(r.key)) || c.rows.find(r => !DK_HEALTH.test(r.key) && !DK_THOUGHT.test(r.key)))?.v || '';
     const url = find.full(c.name);
     const label = [c.name, d.marks && c.changed ? 'changed this turn' : '', health.length ? 'hurt' : '', sel ? 'details shown' : ''].filter(Boolean).join(', ');
@@ -1709,7 +1736,7 @@ function dkDetail(c, d, field, npc) {
           ${ppCardKey() ? `<button type="button" class="tks-bn-btn" data-bn="portrait" data-name="${esc(c.name)}" title="Pick ${esc(c.name)}'s portrait from the card's gallery" aria-label="Pick ${esc(c.name)}'s portrait"><i class="fa-solid fa-image-portrait" aria-hidden="true"></i></button>` : ''}
           ${npc ? `<button type="button" class="tks-bn-btn" data-bn="npc" data-name="${esc(c.name)}" aria-label="Close ${esc(c.name)}'s details"><i class="fa-solid fa-xmark" aria-hidden="true"></i></button>` : ''}
         </div>
-        ${health.map(r => `<div class="tks-dk-health${marks && r.changed ? ' is-changed' : ''}"><i class="fa-solid fa-heart-pulse" aria-hidden="true"></i><span><span class="tks-dk-sr">${esc(dkLabel(r.key))}: </span>${esc(r.v)}</span>${lock(r, dkLabel(r.key).toLowerCase())}</div>`).join('')}
+        ${health.map(r => dkHealthRow(r, marks, lock(r, dkLabel(r.key).toLowerCase()))).join('')}
         ${shown ? `<div class="tks-dk-thought"><i class="fa-solid fa-eye-slash" aria-hidden="true" title="Shown to you here"></i><span>${esc(thought.v)}</span></div>` : ''}
         <div class="tks-dkc-fields">${rows.map(r => `<div class="tks-dkc-f"><div class="tks-dkc-fl"><span>${esc(r.key ? dkLabel(r.key) : '')}</span>${lock(r, dkLabel(r.key).toLowerCase())}</div><div class="tks-dkc-fv${marks && r.changed ? ' is-changed' : ''}">${esc(r.v)}</div></div>`).join('')}</div>
       </div>`;

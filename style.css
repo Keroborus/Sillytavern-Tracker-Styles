@@ -1768,3 +1768,11 @@ html.tks-bn-dock-over #tks-banner.tks-bn-mode-dock.is-left { box-shadow: 14px 0 
 #tks-banner .tks-dkc-fixes > summary > i { font-size: .75em; transition: transform var(--lrt-fast, 150ms) ease; }
 #tks-banner .tks-dkc-fixes[open] > summary > i { transform: rotate(90deg); }
 #tks-banner .tks-dkc-fixes .tks-dk-changes-list { margin-top: 6px; }
+
+/* 1.13.4: minor health (sweaty, winded, tired): quieter, no "Hurt" badge */
+#tks-banner .tks-dk-health.is-minor {
+  color: var(--bn-text); opacity: .85;
+  background: color-mix(in srgb, var(--bn-text) 5%, transparent); border-color: color-mix(in srgb, var(--bn-text) 22%, transparent);
+}
+#tks-banner .tks-dk-health.is-minor > i { color: color-mix(in srgb, #6bb8ff 70%, var(--bn-text)); }
+#tks-banner .tks-dk-health.is-minor.is-changed { border-color: color-mix(in srgb, var(--bn-text) 45%, transparent); }
