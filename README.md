@@ -7,6 +7,19 @@ the colours you leave empty follow its look.
 
 
 
+## 1.20: the Story column
+**Layout → Dock design: Story column.** A wide column beside the chat (36% of the window by default, 25–55%) that pushes the chat aside instead of lying over it. It replaces the dock; the "changes this turn" strips under the messages stay.
+- **Top row:** tracker history (#45 ‹ ›), **Edit tracker** (Tracker Enhanced's editor, with regenerate), Chronicle's workspace, move to the other side, fold to the rail.
+- **Time, Location, Weather** as tiles. Click one to correct it: the value is saved to the latest message's tracker through Tracker Enhanced (and a locked value follows). Location and weather can be locked from the same editor.
+- **The cast,** from the tracker: main cast, supporting cast, and NPCs ("also here"), plus "N off-screen" (Whereabouts). Four layouts, in the column's **Set cast** panel or the settings: **Portraits** (large for the main cast, smaller for supporting), **Roster** (a row each with what they're doing; four, then "+N more"), **Filmstrip** (small portrait cards, scrolling sideways), **Side rail** (portraits down the column's chat-side edge).
+- **A person's details** (fields with locks, thoughts, portrait picker, Chronicle's relationships and promises) open **below** the cast or as a **pop-up** over the column.
+- **Set cast** edits the Author's Note's *Main characters*, *Supporting characters* and *Also track* lines (the chat's note, else the character's): drag names to reorder or move them between groups, add or remove names, pick portraits. Saved back to the note in the same `{{// Label: …}}` form.
+- **Chronicle** (1.4+) draws its part under the cast: Coming up, In play (pinned and recalled memories, with Edit and Pin), Just recorded (with Undo), the Timeline, and a quick-add bar at the foot. Without Chronicle the column is the tracker alone.
+- **Portrait size** (1.20.1): Small (the original size), Medium (140%), Large (180%) or Extra large (225%), for every cast layout and the pop-up picture. In the Set cast panel and the settings.
+- **Portraits and Filmstrip wrap** onto more rows instead of scrolling (1.20.3). Past ten people, the rest wait behind a **+N** button that opens everyone (and **–** folds them again).
+- **Portraits layout (1.20.4):** the main cast on its own row, bigger and up to three across (a third of the column at most); the supporting cast on the rows under it.
+- Drag the column's inner edge to resize it. Below 1000px wide it falls back to the banner, like the other docks.
+
 ## 1.11.3: Living World in the Scene tab
 - With Living World installed (and its "Show events in Tracker Styles' Scene tab" setting on), the Cast dock's **Scene** tab has an **Off-screen** section after "Who's here": the same event cards as Living World's workspace, with their buttons (pull into story, next stage, reroll, drop, save to book, edit in place, approve). Living World draws the section; the dock redraws when its events change (`window.TrackerStyles.refresh()`, and Living World's signature is part of the dock's).
 
