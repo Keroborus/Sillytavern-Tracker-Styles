@@ -8,6 +8,14 @@ the colours you leave empty follow its look.
 
 
 ## 1.20: the Story column
+**Layout → Dock design: Portrait column (1.21).** The tracker alone in a column beside the chat (Chronicle has its own column now: its *Column* mode docks on the other side).
+- On top: the tracker history (arrows and a dot for each of the last few trackers), the hour as a small dial or a day ribbon (*Time*), the place as the title with the wider area above it, and the date, time passed and weather. Click the time, place or weather to correct it.
+- One person large: the portrait edge to edge, with their posture (and its lock), and their thoughts behind *Thoughts*. The picture button picks a portrait. The main cast sit as round faces on the picture's lower edge (change dot, hurt mark, and "last" on whoever spoke last).
+- The big portrait follows whoever spoke last: your persona after your message, the other main character after a reply. Click a face to keep someone in view; *A face you click* sets whether that stays until you choose "follow" again, or gives way at the next message.
+- Under the picture: their fields with locks, then the first four things Chronicle holds about them (relationships, promises) and a button for the rest.
+- A rail down the chat-side edge: supporting characters in the scene, then the ones away (dimmed, with their last known place), then NPCs when the tracker has some. Click any of them to show them large.
+- *Column width* in pixels (360–640, default 440), or drag the inner edge.
+
 **Layout → Dock design: Story column.** A wide column beside the chat (36% of the window by default, 25–55%) that pushes the chat aside instead of lying over it. It replaces the dock; the "changes this turn" strips under the messages stay.
 - **Top row:** tracker history (#45 ‹ ›), **Edit tracker** (Tracker Enhanced's editor, with regenerate), Chronicle's workspace, move to the other side, fold to the rail.
 - **Time, Location, Weather** as tiles. Click one to correct it: the value is saved to the latest message's tracker through Tracker Enhanced (and a locked value follows). Location and weather can be locked from the same editor.

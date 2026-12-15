@@ -1295,11 +1295,11 @@ html.tks-bn-glow #tks-banner.tks-bn-panel { box-shadow: 0 0 20px color-mix(in sr
 
 /* ---------- dock ---------- */
 #tks-banner.tks-bn-mode-dock {
-  top: var(--topBarBlockSize, 40px); bottom: 0; right: 0;
+  top: var(--tc-rail-t, var(--topBarBlockSize, 40px)); bottom: var(--tc-rail-b, 0px); right: var(--tc-rail-r, 0px);
   width: var(--tks-bn-dock-w, var(--tks-bn-dock-used, 360px));
   border-width: 0 0 0 1px;
 }
-#tks-banner.tks-bn-mode-dock.is-left { right: auto; left: 0; border-width: 0 1px 0 0; }
+#tks-banner.tks-bn-mode-dock.is-left { right: auto; left: var(--tc-rail-l, 0px); border-width: 0 1px 0 0; }
 /* folded to the edge: a narrow strip with the open button, the title on its side and the change dot */
 #tks-banner.tks-bn-mode-dock.is-min .tks-bn-body { display: none; }
 #tks-banner.tks-bn-mode-dock.is-min .tks-bn-head { flex-direction: column !important; align-items: center; height: 100%; padding: 6px 0; gap: 10px; border-bottom: 0; background: none; }
@@ -2044,3 +2044,137 @@ html.tks-col-resizing #sheld, html.tks-col-resizing #tks-banner { transition: no
 #tks-banner .tks-col-main .tks-col-name { max-width: 100%; font-size: .86em; }
 #tks-banner .tks-col-cast.is-portraits .tks-col-sup { display: flex; flex-wrap: wrap; align-items: flex-start; gap: 10px 9px; padding-top: 10px; border-top: 1px solid var(--bn-rule); }
 #tks-banner.tks-col .tks-bn-head > *, #tks-banner .tks-col-cast > *, #tks-banner .tks-col-faces > * { flex-shrink: 0; }
+
+
+/* =====================================================================
+   1.21: the portrait column (Layout → Dock design: Portrait column). The
+   tracker alone (Chronicle has its own column): the scene on top, one
+   person large with the main cast as faces on the picture's edge, their
+   fields and Chronicle's top items, and the rest of the cast in a rail
+   down the chat-side edge.
+   ===================================================================== */
+#tks-banner.tks-pt { --col-k: 1; }
+#tks-banner.tks-pt.has-castrail:not(.is-min) .tks-col-castrail { width: 58px; gap: 10px; padding: 10px 0; }
+#tks-banner.tks-pt.has-castrail:not(.is-min) > .tks-bn-head, #tks-banner.tks-pt.has-castrail:not(.is-min) > .tks-bn-body { margin-left: 58px; }
+#tks-banner.tks-pt.is-left.has-castrail:not(.is-min) > .tks-bn-head, #tks-banner.tks-pt.is-left.has-castrail:not(.is-min) > .tks-bn-body { margin-left: 0; margin-right: 58px; }
+#tks-banner.tks-pt .tks-bn-head { max-height: none; overflow: visible; gap: 8px; padding: 6px 10px 10px 14px; border-bottom: 1px solid var(--bn-rule); }
+#tks-banner.tks-pt .tks-bn-body { padding: 0 0 16px; gap: 0; }
+
+/* history: arrows, a dot per recent tracker, the number */
+#tks-banner .tks-pt-hist { gap: 2px; }
+#tks-banner .tks-pt-hdot { display: grid; place-items: center; width: 16px; height: 22px; padding: 0; border: 0; background: none; cursor: pointer; }
+#tks-banner .tks-pt-hdot > span { width: 6px; height: 6px; border-radius: 50%; background: color-mix(in srgb, var(--bn-a) 35%, var(--bn-rule)); transition: transform .15s; }
+#tks-banner .tks-pt-hdot.is-on > span { width: 10px; height: 10px; background: var(--bn-a); }
+#tks-banner .tks-pt-hdot:hover > span { transform: scale(1.3); }
+#tks-banner .tks-pt-hist .tks-dkc-post { margin-left: 4px; }
+
+/* the scene: dial (or ribbon), the place, date, time passed and weather */
+#tks-banner .tks-pt-scene { display: flex; align-items: center; gap: 12px; }
+#tks-banner .tks-pt-scene.is-ribbon { flex-direction: column; align-items: stretch; gap: 6px; }
+#tks-banner .tks-pt-dial { position: relative; flex: none; width: 92px; height: 62px; padding: 0; border: 0; background: none; color: inherit; cursor: pointer; }
+#tks-banner .tks-pt-dial svg { position: absolute; inset: 0; overflow: visible; }
+#tks-banner .tks-pt-arc { fill: none; stroke: color-mix(in srgb, var(--bn-text) 12%, transparent); stroke-width: 6; stroke-linecap: round; }
+#tks-banner .tks-pt-arcpast { fill: none; stroke: color-mix(in srgb, var(--bn-a) 45%, #5b4fa6); stroke-width: 6; stroke-linecap: round; }
+#tks-banner .tks-pt-arcpast.is-day { stroke: color-mix(in srgb, #e8c27a 70%, var(--bn-a)); }
+#tks-banner .tks-pt-arcmark { fill: var(--bn-bg); stroke: var(--bn-a); stroke-width: 2.5; }
+#tks-banner .tks-pt-clock { position: absolute; left: 0; right: 0; bottom: 0; text-align: center; font-family: var(--bn-head); font-size: 1.2em; font-weight: 600; line-height: 1; }
+#tks-banner .tks-pt-clock small { margin-left: 2px; font-size: .55em; color: var(--bn-mut); }
+#tks-banner .tks-pt-dial .tks-bn-dot { position: absolute; top: 0; right: 4px; }
+#tks-banner .tks-pt-where { flex: 1; min-width: 0; display: flex; flex-direction: column; align-items: flex-start; gap: 1px; }
+#tks-banner .tks-pt-where button { max-width: 100%; padding: 0; border: 0; background: none; color: inherit; font: inherit; text-align: left; cursor: pointer; border-radius: 4px; }
+#tks-banner .tks-pt-where button:hover { color: var(--bn-a); }
+#tks-banner .tks-pt-wide { font-size: .78em; font-weight: 600; color: var(--bn-mut) !important; }
+#tks-banner .tks-pt-place { display: flex; align-items: center; gap: 6px; font-family: var(--bn-head); font-size: 1.4em !important; font-weight: 600; line-height: 1.15; overflow-wrap: anywhere; }
+#tks-banner .tks-pt-sub { display: flex; flex-wrap: wrap; align-items: center; gap: 2px 6px; font-size: .82em; color: var(--bn-mut); }
+#tks-banner .tks-pt-el { color: var(--bn-chg); font-weight: 600; }
+#tks-banner .tks-pt-wx { display: inline-flex !important; align-items: center; gap: 5px; color: var(--bn-mut) !important; }
+#tks-banner .tks-pt-ribbon { position: relative; display: block; width: 100%; height: 54px; padding: 0; border: 0; background: none; color: inherit; cursor: pointer; }
+#tks-banner .tks-pt-ribbar { position: absolute; left: 0; right: 0; top: 28px; height: 8px; border-radius: 8px;
+  background: linear-gradient(90deg, #2b2560 0%, #2b2560 22%, #6b5aa6 27%, #d9b56a 40%, #e8cf8f 50%, #d9b56a 60%, #6b5aa6 73%, #2b2560 78%, #2b2560 100%); }
+#tks-banner .tks-pt-ribmark { position: absolute; top: 23px; width: 18px; height: 18px; margin-left: -9px; border-radius: 50%; background: var(--bn-a); box-shadow: 0 0 0 3px var(--bn-bg); z-index: 1; }
+#tks-banner .tks-pt-ribclock { position: absolute; top: 0; transform: translateX(-50%); display: flex; align-items: center; gap: 4px; font-family: var(--bn-head); font-size: 1.15em; font-weight: 600; line-height: 1.1; white-space: nowrap; }
+#tks-banner .tks-pt-ribclock.is-end { transform: translateX(-100%); }
+#tks-banner .tks-pt-ribclock.is-start { transform: none; }
+#tks-banner .tks-pt-ribticks { position: absolute; left: 0; right: 0; top: 40px; display: flex; justify-content: space-between; font-size: .68em; color: var(--bn-mut); }
+
+/* the person: the portrait edge to edge, posture and thoughts over it */
+#tks-banner .tks-pt-hero { position: relative; height: clamp(280px, 48vh, 560px); overflow: hidden; background: var(--bn-card); }
+#tks-banner .tks-pt-img { position: absolute; inset: 0; display: grid; place-items: center; background: linear-gradient(170deg, hsl(var(--dk-hue, 30) 32% 40%), hsl(var(--dk-hue, 30) 30% 16%) 80%); }
+#tks-banner .tks-pt-img > b { font-family: var(--bn-head); font-size: 7em; opacity: .25; }
+#tks-banner .tks-pt-img > img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: center 15%; }
+#tks-banner .tks-bn-btn.tks-pt-ppbtn { position: absolute; top: 10px; left: 10px; z-index: 1; width: 32px; height: 32px; border-radius: 8px; border: 0; background: rgb(10 8 24 / .55); color: #fff; opacity: .75; }
+#tks-banner .tks-bn-btn.tks-pt-ppbtn:hover { opacity: 1; }
+#tks-banner .tks-pt-over { position: absolute; left: 0; right: 0; bottom: 0; display: flex; flex-direction: column; gap: 6px; padding: 64px 16px 40px; background: linear-gradient(transparent, rgb(12 10 28 / .93) 42%); color: #fff; }
+#tks-banner .tks-pt-nameline { display: flex; align-items: center; gap: 8px; }
+#tks-banner .tks-pt-name { font-family: var(--bn-head); font-size: 1.9em; font-weight: 600; line-height: 1; }
+#tks-banner .tks-pt-thbtn { display: inline-flex; align-items: center; gap: 5px; height: 26px; padding: 0 10px; border-radius: 999px; border: 0; background: rgb(185 168 255 / .18); color: #d6ccff; font: inherit; font-size: .8em; cursor: pointer; }
+#tks-banner .tks-pt-pose { display: flex; align-items: flex-start; gap: 6px; margin: 0; font-size: .92em; color: color-mix(in srgb, var(--bn-a) 85%, #fff); }
+#tks-banner .tks-pt-pose > span { flex: 1; }
+#tks-banner .tks-pt-pose .tks-dk-lock { color: rgb(255 255 255 / .55); }
+#tks-banner .tks-pt-thought { display: flex; gap: 8px; margin: 0; padding: 8px 10px; border-radius: 10px; border: 1px dashed rgb(200 187 255 / .4); background: rgb(185 168 255 / .12); font-size: .9em; font-style: italic; color: #e2dbff; }
+#tks-banner .tks-pt-thought i { margin-top: 3px; opacity: .8; }
+
+/* the main cast on the picture's lower edge, and the follow switch */
+#tks-banner .tks-pt-faces { position: relative; z-index: 1; display: flex; align-items: flex-start; gap: 12px; height: 62px; margin-top: -30px; padding: 0 14px 0 16px; }
+#tks-banner .tks-pt-faces.is-empty { margin-top: 8px; height: auto; }
+#tks-banner .tks-pt-face, #tks-banner .tks-pt-rface { position: relative; flex: none; padding: 0; border: 0; background: none; cursor: pointer; border-radius: 50%; }
+#tks-banner .tks-pt-face .tks-pt-av { width: 60px; height: 60px; box-shadow: 0 0 0 3px var(--bn-bg), 0 0 0 5px transparent; }
+#tks-banner .tks-pt-face.is-on .tks-pt-av { box-shadow: 0 0 0 3px var(--bn-bg), 0 0 0 5px var(--bn-a); }
+#tks-banner .tks-pt-av { position: relative; display: grid; place-items: center; overflow: hidden; border-radius: 50%; background: linear-gradient(160deg, hsl(var(--dk-hue, 30) 38% 46%), hsl(var(--dk-hue, 30) 32% 24%)); color: #fff; font-weight: 700; }
+#tks-banner .tks-pt-av > img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: center 15%; }
+#tks-banner .tks-pt-face .tks-col-dot { top: 2px; right: 2px; width: 12px; height: 12px; box-shadow: 0 0 0 2px var(--bn-bg); }
+#tks-banner .tks-pt-last { position: absolute; bottom: -5px; left: 50%; transform: translateX(-50%); padding: 1px 6px; border-radius: 999px; background: #c8bbff; color: #1a1638; font-size: .62em; font-weight: 800; line-height: 1.4; }
+#tks-banner .tks-pt-follow { align-self: flex-end; display: inline-flex; align-items: center; gap: 6px; height: 28px; max-width: 60%; padding: 0 10px; border-radius: 999px; border: 1px solid var(--bn-rule); background: none; color: color-mix(in srgb, #c8bbff 80%, var(--bn-text)); font: inherit; font-size: .78em; cursor: pointer; }
+#tks-banner .tks-pt-follow span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+#tks-banner .tks-pt-follow.is-held { border-color: color-mix(in srgb, var(--bn-a) 55%, transparent); color: var(--bn-a); }
+
+/* fields and Chronicle's top items */
+#tks-banner .tks-pt-fields { display: flex; flex-direction: column; gap: 8px; padding: 14px 16px 0; }
+#tks-banner .tks-pt-f .tks-dkc-fv { font-size: .95em; }
+#tks-banner .tks-pt-chr { display: flex; flex-direction: column; gap: 8px; margin: 14px 16px 0; padding-top: 12px; border-top: 1px dashed var(--bn-rule); }
+#tks-banner .tks-pt-chrhead { display: flex; align-items: center; gap: 6px; }
+#tks-banner .tks-pt-chrhead .tks-dk-h { margin: 0; }
+#tks-banner .tks-pt-chrall { display: inline-flex; align-items: center; gap: 5px; height: 26px; padding: 0 10px; border-radius: 999px; border: 1px solid var(--bn-rule); background: none; color: var(--bn-mut); font: inherit; font-size: .78em; cursor: pointer; }
+#tks-banner .tks-pt-chrall:hover { color: var(--bn-a); border-color: var(--bn-a); }
+#tks-banner .tks-pt-chrrow { display: flex; flex-direction: column; gap: 1px; }
+#tks-banner .tks-pt-chrrow.is-promise .tks-chr-k { color: var(--bn-mut); }
+#tks-banner .tks-pt-chrv { font-size: .9em; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+#tks-banner.tks-pt .tks-bn-body > section.tks-dkc-sec, #tks-banner.tks-pt .tks-bn-body > .lw-scene { margin: 14px 16px 0; }
+
+/* the rail: supporting cast (here, then away) and NPCs */
+#tks-banner .tks-pt-railsep { width: 42px; padding-top: 7px; border-top: 1px solid var(--bn-rule); text-align: center; font-size: .6em; font-weight: 800; letter-spacing: .06em; text-transform: uppercase; color: var(--bn-mut); }
+#tks-banner .tks-pt-railsep:first-child { border-top: 0; padding-top: 0; }
+#tks-banner .tks-pt-rface .tks-pt-av { width: 38px; height: 38px; font-size: .85em; box-shadow: 0 0 0 2px var(--bn-card), 0 0 0 4px transparent; }
+#tks-banner .tks-pt-rface.is-on .tks-pt-av { box-shadow: 0 0 0 2px var(--bn-card), 0 0 0 4px var(--bn-a); }
+#tks-banner .tks-pt-rface.is-away .tks-pt-av { opacity: .5; filter: saturate(.6); }
+#tks-banner .tks-pt-rface.is-away:hover .tks-pt-av, #tks-banner .tks-pt-rface.is-away.is-on .tks-pt-av { opacity: 1; filter: none; }
+#tks-banner .tks-pt-rface.is-npc .tks-pt-av { width: 34px; height: 34px; }
+#tks-banner .tks-pt-rface .tks-col-dot { top: 0; right: 0; }
+
+/* ───── Room for the columns (shared by Tracker Styles and Chronicle, the same block in both): the tracker's
+   dock and Chronicle's column sit inside whatever SillyTavern's menu takes (Yggdrasil's menu rail on the top,
+   bottom, left or right, measured into --tc-rail-*), and the chat sits between them. ───── */
+@media (min-width: 1001px) {
+    html.tks-bn-docked.tks-bn-dock-left { --tks-room-l: calc(var(--tks-bn-dock-used, 360px) + 8px); }
+    html.tks-bn-docked:not(.tks-bn-dock-left) { --tks-room-r: calc(var(--tks-bn-dock-used, 360px) + 8px); }
+    html.chr-docked.chr-dock-left { --chr-room-l: calc(var(--chr-dock-w, 400px) + 8px); }
+    html.chr-docked:not(.chr-dock-left) { --chr-room-r: calc(var(--chr-dock-w, 400px) + 8px); }
+    html:is(.tks-bn-docked, .chr-docked) #sheld#sheld {
+        left: calc(var(--tc-rail-l, 0px) + var(--tks-room-l, 0px) + var(--chr-room-l, 0px)) !important;
+        right: calc(var(--tc-rail-r, 0px) + var(--tks-room-r, 0px) + var(--chr-room-r, 0px)) !important;
+        width: min(var(--sheldWidth, 100vw), calc(100vw - var(--tc-rail-l, 0px) - var(--tks-room-l, 0px) - var(--chr-room-l, 0px) - var(--tc-rail-r, 0px) - var(--tks-room-r, 0px) - var(--chr-room-r, 0px))) !important;
+        max-width: none !important;
+        margin-left: auto !important; margin-right: auto !important;
+    }
+}
+
+/* 1.21.3: no pull tab on the portrait column (its fold button and the folded rail do the job); the place in the
+   heading font; the fold button's sidebar icon mirrored on the right */
+#tks-banner.tks-pt .tks-dk-tab { display: none !important; }
+#tks-banner .tks-pt-where .tks-pt-place { font-family: var(--bn-head); font-size: 1.4em; font-weight: 600; line-height: 1.15; }
+#tks-banner .tks-pt-foldbtn svg { display: block; }
+#tks-banner .tks-pt-foldbtn.is-right svg { transform: scaleX(-1); }
+
+/* 1.21.4: a change dot in a field's label stays a dot (the label row stretches its spans) */
+#tks-banner .tks-dkc-fl > span.tks-bn-dot { flex: none; padding: 0; }
+#tks-banner .tks-dkc-fl > span > .tks-bn-dot { margin-left: 6px; vertical-align: .12em; }

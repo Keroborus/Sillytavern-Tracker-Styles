@@ -33,7 +33,7 @@ const DEFAULTS = {
     // 1.7: the dock's tiles design and the weather layer
     // 1.10: thoughts everywhere (behind a button), and portraits from the card's gallery
     thoughts: 'button', portraits: {}, portraitFolder: 'Tracker Portraits',
-    dockLook: 'cast', colWidth: 36, colCast: 'portraits', colDetails: 'below', colSize: 'm', weatherFx: 'subtle', weatherIndoor: 'faint', weatherMotion: 'system', weatherTint: true,
+    dockLook: 'cast', colWidth: 36, ptTime: 'dial', ptAfterPick: 'stays', ptWidth: 440, colCast: 'portraits', colDetails: 'below', colSize: 'm', weatherFx: 'subtle', weatherIndoor: 'faint', weatherMotion: 'system', weatherTint: true,
 };
 const SPACING = {
     topAbove: ['html.tks-on .mes_tracker .tracker_default_mes_template > :is(.trk-pills, .trk-present):first-child', 'margin-top'],
@@ -886,8 +886,44 @@ function bnStrip(m) {
     return `<details class="tks-bn-strip"><summary><i class="fa-solid fa-chevron-right" aria-hidden="true"></i>${n} ${n === 1 ? 'change' : 'changes'} this turn${el}</summary><div class="tks-bn-strip-list">${changes.map(c => `<span class="tks-bn-k">${esc(c.label)}</span><span>${c.hidden ? thReveal(c.value, s) : esc(c.value)}</span>`).join('')}</div></details>`;
 }
 
+// 1.21.1: where SillyTavern's menu is (Yggdrasil's menu rail can sit on any edge): the docks stay out of its way.
+// Chronicle measures the same thing into the same variables.
+function tcMeasureRail() {
+    const h = document.documentElement;
+    const el = document.getElementById('top-settings-holder') || document.getElementById('top-bar');
+    let t = 0, l = 0, r = 0, b = 0;
+    const r0 = el?.getBoundingClientRect();
+    if (r0 && r0.width > 0 && r0.height > 0 && getComputedStyle(el).display !== 'none') {
+        const W = window.innerWidth, H = window.innerHeight;
+        if (r0.width >= r0.height) { if (r0.top + r0.height / 2 < H / 2) t = r0.bottom; else b = H - r0.top; }
+        else if (r0.left + r0.width / 2 < W / 2) l = r0.right; else r = W - r0.left;
+    }
+    for (const [k, v] of [['t', t], ['l', l], ['r', r], ['b', b]]) {
+        const px = `${Math.max(0, Math.round(v))}px`;
+        if (h.style.getPropertyValue(`--tc-rail-${k}`) !== px) h.style.setProperty(`--tc-rail-${k}`, px);
+    }
+}
+let tcRailWatch = false;
+function tcWatchRail() {
+    if (tcRailWatch) return;
+    tcRailWatch = true;
+    let q = 0;
+    // now, and again once the rail has finished sliding to its new place
+    const later = () => { cancelAnimationFrame(q); q = requestAnimationFrame(tcMeasureRail); setTimeout(tcMeasureRail, 150); setTimeout(tcMeasureRail, 500); };
+    const holder = document.getElementById('top-settings-holder');
+    if (holder && window.ResizeObserver) new ResizeObserver(later).observe(holder);
+    window.addEventListener('resize', later);
+    // Yggdrasil moves the menu by classes on <html> and <body>, and the rail slides when it opens or folds
+    const mo = new MutationObserver(later);
+    mo.observe(document.documentElement, { attributes: true, attributeFilter: ['class'] });
+    mo.observe(document.body, { attributes: true, attributeFilter: ['class'] });
+    document.getElementById('top-settings-holder')?.addEventListener('transitionend', later);
+    setTimeout(tcMeasureRail, 1500);
+}
 function bnDockClasses(mode, s) {
     const root = document.documentElement;
+    tcWatchRail();
+    tcMeasureRail();
     const docked = mode === 'dock';
     const tiles = docked && s?.dockLook !== 'classic';
     const min = docked && bnLoad(BN_DOCK_MIN, false);
@@ -905,13 +941,13 @@ function bnDockClasses(mode, s) {
     if (col && !min) {
         const w = colWidthCss(s);
         root.style.setProperty('--tks-bn-dock-w', w);
-        root.style.setProperty('--tks-bn-dock-used', `calc(${w} + ${DK_TAB - 6}px)`);
+        root.style.setProperty('--tks-bn-dock-used', ptLook(s) ? w : `calc(${w} + ${DK_TAB - 6}px)`);   // 1.21.3: the portrait column has no pull tab
     } else if (docked) {
         // the dock's own width, and the room the chat leaves for it (with the tiles design, its pull tab too)
         const folded = tiles ? DK_RAIL : 38;
         const w = min ? folded : num(s.dockWidth, 260, 640, 360);
         root.style.setProperty('--tks-bn-dock-w', `${w}px`);
-        root.style.setProperty('--tks-bn-dock-used', `${(over ? folded : w) + (tiles ? DK_TAB - 6 : 0)}px`);
+        root.style.setProperty('--tks-bn-dock-used', `${(over ? folded : w) + (tiles && !ptLook(s) ? DK_TAB - 6 : 0)}px`);
     }
     if (!docked) { root.style.removeProperty('--tks-bn-dock-used'); root.style.removeProperty('--tks-bn-dock-w'); }
 }
@@ -949,11 +985,11 @@ function renderBanner() {
     const prevIdx = bnLastTracked(viewIdx - 1);
     const tracker = chat[viewIdx].tracker;
     const prev = prevIdx >= 0 ? chat[prevIdx].tracker : null;
-    const sig = JSON.stringify([idx, viewIdx, tracker, prev, lkList(), bnMainCast(), s.bannerNpcs, s.bannerMarks, s.bannerMsgs, s.bannerLook, mode, s.dockSide, s.dockWidth, s.dockOver, s.timelineCount, tiles, s.dockLook, dkTab(), String(dkSel), dkNpcSel, s.colWidth, s.colCast, s.colDetails, s.colSize, colEdit && colEdit.field, colSetup, colRosterMore, colAwayOpen, JSON.stringify(colNoteDraft), chat.length, styled ? bnHash(srcRoot.innerHTML) : '', lwSig(), msBook()?.sig || '']);
+    const sig = JSON.stringify([idx, viewIdx, tracker, prev, lkList(), bnMainCast(), s.bannerNpcs, s.bannerMarks, s.bannerMsgs, s.bannerLook, mode, s.dockSide, s.dockWidth, s.dockOver, s.timelineCount, tiles, s.dockLook, dkTab(), String(dkSel), dkNpcSel, s.colWidth, s.colCast, s.colDetails, s.colSize, colEdit && colEdit.field, colSetup, colRosterMore, colAwayOpen, JSON.stringify(colNoteDraft), chat.length, ptPick, s.ptTime, s.ptAfterPick, s.ptWidth, chat[chat.length - 1]?.is_user, chat[chat.length - 1]?.name, styled ? bnHash(srcRoot.innerHTML) : '', lwSig(), msBook()?.sig || '']);
 
     bnStrips(s, idx);
     let bar = document.getElementById('tks-banner');
-    const look = tiles ? (colLook(s) ? 'column' : dkCastLook(s) ? 'cast' : 'tiles') : '';
+    const look = tiles ? (s.dockLook === 'portrait' ? 'portrait' : colLook(s) ? 'column' : dkCastLook(s) ? 'cast' : 'tiles') : '';
     if (bar && (bar.dataset.mode !== mode || bar.dataset.look !== look)) { bar.remove(); bar = null; }   // moving between banner, window and dock, or the dock's designs
     const fresh = !bar;
     if (sig === bnLastSig && bar) return;
@@ -969,8 +1005,9 @@ function renderBanner() {
         if (tiles) {
             // the tiles dock: a pull tab on the chat side, the title bar, the panel's body, and the rail shown when folded
             bar.classList.add('tks-bn-panel', 'tks-dk');
-            if (look === 'cast' || look === 'column') bar.classList.add('tks-dkc');
-            if (look === 'column') bar.classList.add('tks-col');
+            if (look === 'cast' || look === 'column' || look === 'portrait') bar.classList.add('tks-dkc');
+            if (look === 'column' || look === 'portrait') bar.classList.add('tks-col');
+            if (look === 'portrait') bar.classList.add('tks-pt');
             bar.setAttribute('role', 'complementary');
             bar.setAttribute('aria-label', 'Scene tracker');
             bar.innerHTML = '<button type="button" class="tks-dk-tab" data-bn="min"></button><div class="tks-bn-head"></div><div class="tks-bn-body tks-dk-body"></div><div class="tks-dk-rail" role="group" aria-label="Scene"></div>';
@@ -990,7 +1027,7 @@ function renderBanner() {
             chatEl.parentElement.insertBefore(bar, chatEl);
         }
         bnBind(bar);
-        if (look === 'column') colBind(bar);
+        if (look === 'column' || look === 'portrait') colBind(bar);
     }
     bnDockClasses(mode, s);
     bar.classList.toggle('is-left', mode === 'dock' && s.dockSide === 'left');
@@ -1310,6 +1347,7 @@ function bnBind(bar) {
 // top, the place, what changed, then the main cast as cards and the NPCs folded away.
 // It reads the same model as the banner (bnModel), so nothing new is asked of Tracker Enhanced.
 const DOCK_LOOKS = [
+    ['portrait', 'Portrait column: the scene and one person large, the cast down the edge; Chronicle keeps its own column'],
     ['column', 'Story column: a wide column (30–40% of the screen) with the scene, the cast and Chronicle; the chat moves aside'],
     ['cast', 'Cast: the place as a title, tabs for cast, changes and scene, and portrait tiles'],
     ['tiles', 'Tiles: date, clock and weather tiles, then character cards'],
@@ -2143,11 +2181,11 @@ const COL_CAP = 10;   // portraits and filmstrip: more than this many people her
 const COL_SIZES = [['s', 'Small'], ['m', 'Medium'], ['l', 'Large'], ['xl', 'Extra large']];
 const COL_SCALE = { s: 1, m: 1.4, l: 1.8, xl: 2.25 };
 const colSize = s => (COL_SCALE[s.colSize] ? s.colSize : 'm');
-const colLook = s => s.dockLook === 'column';
+const colLook = s => s.dockLook === 'column' || s.dockLook === 'portrait';   // 1.21: the portrait column is a column too
 const colCast = s => (COL_CASTS.some(([k]) => k === s.colCast) ? s.colCast : 'portraits');
 const colDetails = s => (s.colDetails === 'popup' ? 'popup' : 'below');
 const colPct = s => num(s.colWidth, 25, 55, 36);
-const colWidthCss = s => `clamp(320px, ${colPct(s)}vw, 72vw)`;
+const colWidthCss = s => (s.dockLook === 'portrait' ? `clamp(340px, ${num(s.ptWidth, 360, 640, 440)}px, 44vw)` : `clamp(320px, ${colPct(s)}vw, 72vw)`);
 let colEdit = null;          // { field, label, value } while a scene tile is being corrected
 let colSetup = false;        // the Set cast panel is open
 let colRosterMore = false;   // the roster shows everyone, not just the first four
@@ -2308,9 +2346,10 @@ function colSetupHtml(s, p) {
           <form class="tks-col-addname" data-col-add="${k}"><input type="text" class="text_pole" placeholder="Add a name" aria-label="Add a name to ${label}"><button type="submit" class="tks-bn-btn" aria-label="Add"><i class="fa-solid fa-plus" aria-hidden="true"></i></button></form></div>
           ${k === 'main' && me && !lists.main.some(n => bnNorm(n) === bnNorm(me)) ? `<p class="tks-dkc-note">${esc(me)} (your persona) is added ${ctx().extensionSettings?.['tracker-enhanced']?.mainCastPersona === 'last' ? 'last' : 'first'} automatically.</p>` : ''}</section>`).join('')}
         <div class="tks-col-setfoot">${colNoteDraft ? '<span class="tks-col-unsaved">Not saved yet</span>' : ''}<span class="tks-bn-gap"></span><button type="button" class="tks-bn-btn tks-col-txt" data-bn="col-setup-close">Close</button><button type="button" class="tks-bn-btn tks-col-txt is-primary" data-bn="col-setup-save"${colNoteDraft ? '' : ' disabled'}>Save to the Author's Note</button></div>
-        <section class="tks-col-group"><h4 class="tks-dk-h">Cast layout</h4>${seg('colCast', COL_CASTS, colCast(s))}</section>
+        ${ptLook(s) ? `<section class="tks-col-group"><h4 class="tks-dk-h">Time</h4>${seg('ptTime', PT_TIMES.map(([k, l]) => [k, l.split(':')[0]]), s.ptTime === 'ribbon' ? 'ribbon' : 'dial')}</section>
+        <section class="tks-col-group"><h4 class="tks-dk-h">A face you click</h4>${seg('ptAfterPick', PT_AFTER, s.ptAfterPick === 'switch' ? 'switch' : 'stays')}</section>` : `<section class="tks-col-group"><h4 class="tks-dk-h">Cast layout</h4>${seg('colCast', COL_CASTS, colCast(s))}</section>
         <section class="tks-col-group"><h4 class="tks-dk-h">Portrait size</h4>${seg('colSize', COL_SIZES, colSize(s))}</section>
-        <section class="tks-col-group"><h4 class="tks-dk-h">Show a person's details</h4>${seg('colDetails', COL_DETAILS, colDetails(s))}<p class="tks-dkc-note">${colCast(s) === 'rail' ? 'Below: under Time, Location and Weather.' : 'Below: under the cast.'}</p></section>
+        <section class="tks-col-group"><h4 class="tks-dk-h">Show a person's details</h4>${seg('colDetails', COL_DETAILS, colDetails(s))}<p class="tks-dkc-note">${colCast(s) === 'rail' ? 'Below: under Time, Location and Weather.' : 'Below: under the cast.'}</p></section>`}
       </div>`;
 }
 
@@ -2346,6 +2385,8 @@ function colRender(bar, m, s, mode) {
     rail.innerHTML = '';
     const at = Number(bar.dataset.mesid), latest = Number(bar.dataset.latest);
     if (at !== latest) colEdit = null;
+    if (ptLook(s)) { ptRender(bar, m, s, d, at, latest); return; }
+    bar.classList.remove('tks-pt');
     if (dkSel === undefined) dkSel = null;
     const p = colPeople(m);
     const find = dkAvatarIndex();
@@ -2437,6 +2478,18 @@ function colBind(bar) {
             redraw();
         } else if (k === 'col-pop-close') { dkSel = null; dkNpcSel = null; redraw(); }
         else if (k === 'col-away') { colAwayOpen = !colAwayOpen; redraw(); }
+        else if (k === 'pt-pick') {
+            const name = t.dataset.name;
+            if (ptPick === name) ptPick = null;
+            else { ptPick = name; ptPickAt = (ctx().chat || []).length; }
+            redraw();
+            bar.querySelector(`[data-bn="pt-pick"][data-name="${CSS.escape(name)}"]`)?.focus();
+        } else if (k === 'pt-follow') {
+            if (ptPick) ptPick = null;
+            else { ptPick = bar.querySelector('.tks-pt-name')?.textContent || null; ptPickAt = (ctx().chat || []).length; }
+            redraw();
+            bar.querySelector('.tks-pt-follow')?.focus();
+        }
         else if (k === 'col-more') { colRosterMore = !colRosterMore; redraw(); }
     });
     bar.addEventListener('submit', async e => {
@@ -2503,7 +2556,8 @@ function colBind(bar) {
         const leftSide = s.dockSide === 'left';
         const move = ev => {
             const px = leftSide ? ev.clientX : window.innerWidth - ev.clientX;
-            s.colWidth = Math.round(num(px / window.innerWidth * 100, 25, 55, 36));
+            if (s.dockLook === 'portrait') s.ptWidth = Math.round(num(px - (DK_TAB - 6), 360, 640, 440));
+            else s.colWidth = Math.round(num(px / window.innerWidth * 100, 25, 55, 36));
             bnDockClasses('dock', s);
         };
         const up = () => { window.removeEventListener('pointermove', move); window.removeEventListener('pointerup', up); document.documentElement.classList.remove('tks-col-resizing'); ctx().saveSettingsDebounced(); try { syncPanel(); } catch { /* panel not built */ } };
@@ -2511,6 +2565,237 @@ function colBind(bar) {
         window.addEventListener('pointermove', move);
         window.addEventListener('pointerup', up);
     });
+}
+
+// ------------------------------------------------ the dock: portrait column ---
+// 1.21 (Layout → Dock design: Portrait column): the tracker alone, beside the chat. Chronicle has a column
+// of its own now. On top: the tracker history (dots for the last few), the hour as a small dial or a day
+// ribbon, the place and the weather (click any of them to correct it). Then one person large: the portrait
+// edge to edge with their posture and thoughts over it, the main cast as round faces on its lower edge, and
+// under it their fields (with locks) and the top of what Chronicle knows about them. Supporting characters
+// (in the scene, then away) and NPCs sit in a rail down the chat-side edge. The big portrait follows whoever
+// spoke last; a face picked by hand stays, or gives way at the next message (ptAfterPick).
+const PT_TIMES = [['dial', 'Dial: a small arc from dusk to dawn (or dawn to dusk)'], ['ribbon', 'Ribbon: the whole day as a bar, the time riding on it']];
+const PT_AFTER = [['stays', 'Stays until you choose "follow" again'], ['switch', 'Gives way at the next message']];
+const PT_RAIL = 58;
+// "collapse the sidebar": a panel with its side strip filled and an arrow toward it (mirrored for the right side)
+const PT_FOLD_SVG = '<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="18" height="16" rx="2.5"></rect><path d="M5.5 4H9v16H5.5A2.5 2.5 0 0 1 3 17.5v-11A2.5 2.5 0 0 1 5.5 4z" fill="currentColor"></path><path d="M16 9.5l-2.5 2.5 2.5 2.5"></path></svg>';
+const ptLook = s => s.dockLook === 'portrait';
+const ptWidth = s => num(s.ptWidth, 360, 640, 440);
+let ptPick = null;      // a person chosen by hand (null: follow whoever spoke last)
+let ptPickAt = -1;      // the chat's length when they were chosen
+
+/** The main character who spoke last: the persona for your messages, the speaker's name for the others. */
+function ptSpeaker(p) {
+    const c = ctx(), chat = c.chat || [];
+    const me = String(c.name1 || '');
+    for (let i = chat.length - 1; i >= 0; i--) {
+        const msg = chat[i];
+        if (!msg || msg.is_system) continue;
+        const name = msg.is_user ? (me || msg.name) : msg.name;
+        const hit = p.main.find(x => chrSame(x.c.name, name));
+        if (hit) return hit.c.name;
+        if (msg.is_user) return p.main[0]?.c.name || null;
+        return (p.main.find(x => !chrSame(x.c.name, me)) || p.main[0])?.c.name || null;
+    }
+    return p.main[0]?.c.name || null;
+}
+
+/** Supporting characters from the Author's Note who aren't in this tracker, with their last known place. */
+function ptAway(m, p) {
+    const here = [...p.main, ...p.support, ...p.npc].map(x => x.c.name);
+    const items = m.away?.items || [];
+    return colNote().lists.support.filter(n => !here.some(h => chrSame(h, n))).map(name => {
+        const it = items.find(x => x.name && chrSame(x.name, name));
+        return { name, place: it?.place || '', changed: !!it?.changed };
+    });
+}
+
+/** Where the hour sits: on the night arc (6 PM → 6 AM) or the day arc (6 AM → 6 PM), 0–1. */
+function ptHour(w) {
+    const h = w.hour != null ? w.hour + (w.minute || 0) / 60 : w.hourGuess;
+    if (h == null) return null;
+    const day = h >= 6 && h < 18;
+    return { h, day, f: day ? (h - 6) / 12 : ((h - 18 + 24) % 24) / 12 };
+}
+function ptDial(d) {
+    const hr = ptHour(d.w);
+    const R = 40, CX = 46, CY = 48;
+    const clock = d.w.clock || '';
+    const m = clock.match(/^(.*?)\s*([AP]\.?M\.?)$/i);
+    const num1 = m ? m[1] : clock, ap = m ? m[2].replace(/\./g, '').toUpperCase() : '';
+    let arc = '', mark = '';
+    if (hr) {
+        const a = Math.PI - hr.f * Math.PI;
+        const x = (CX + R * Math.cos(a)).toFixed(1), y = (CY - R * Math.sin(a)).toFixed(1);
+        arc = `<path d="M ${CX - R} ${CY} A ${R} ${R} 0 0 1 ${x} ${y}" class="tks-pt-arcpast${hr.day ? ' is-day' : ''}"></path>`;
+        mark = `<circle cx="${x}" cy="${y}" r="6" class="tks-pt-arcmark"></circle>`;
+    }
+    const label = hr ? `${clock || d.time?.value || ''}, ${hr.day ? 'between dawn and dusk' : 'between dusk and dawn'}` : (d.time?.value || '');
+    return `<button type="button" class="tks-pt-dial" data-bn="col-edit" data-field="${esc(d.time?.field || '')}" data-label="Time" title="Click to correct the time" aria-label="${esc(label)}">
+        <svg width="92" height="62" viewBox="0 0 92 62" aria-hidden="true"><path d="M ${CX - R} ${CY} A ${R} ${R} 0 0 1 ${CX + R} ${CY}" class="tks-pt-arc"></path>${arc}${mark}</svg>
+        <span class="tks-pt-clock">${esc(num1 || '—')}${ap ? `<small>${esc(ap)}</small>` : ''}</span>${d.dot(d.time?.changed)}</button>`;
+}
+function ptRibbon(d) {
+    const hr = ptHour(d.w);
+    const pct = hr ? (hr.h / 24) * 100 : null;
+    const clock = d.w.clock || '';
+    const shift = pct == null ? '' : pct > 85 ? 'is-end' : pct < 15 ? 'is-start' : '';
+    return `<button type="button" class="tks-pt-ribbon" data-bn="col-edit" data-field="${esc(d.time?.field || '')}" data-label="Time" title="Click to correct the time" aria-label="${esc(clock || d.time?.value || 'Time')}">
+        ${pct != null ? `<span class="tks-pt-ribclock ${shift}" style="left: ${pct.toFixed(2)}%">${esc(clock)}${d.dot(d.time?.changed)}</span><span class="tks-pt-ribmark" style="left: ${pct.toFixed(2)}%"></span>` : `<span class="tks-pt-ribclock is-start">${esc(clock || '—')}</span>`}
+        <span class="tks-pt-ribbar" aria-hidden="true"></span>
+        <span class="tks-pt-ribticks" aria-hidden="true"><span>midnight</span><span>6 AM</span><span>noon</span><span>6 PM</span><span>midnight</span></span></button>`;
+}
+function ptWhere(d) {
+    const date = d.time ? bnSplitTime(d.time.value).date.replace(/,\s*$/, '') : '';
+    const ed = (field, label, inner, cls) => `<button type="button" class="${cls}" data-bn="col-edit" data-field="${esc(field || '')}" data-label="${label}" title="Click to correct the ${label.toLowerCase()}">${inner}</button>`;
+    const parts = [];
+    if (d.place) {
+        if (d.where.rest) parts.push(ed(d.place.field, 'Location', esc(d.where.rest), 'tks-pt-wide'));
+        parts.push(ed(d.place.field, 'Location', `${esc(d.where.name || d.place.value)}${d.dot(d.place.changed)}`, 'tks-pt-place'));
+    }
+    const sub = [];
+    if (date) sub.push(`<span>${esc(date)}</span>`);
+    if (d.elapsed) sub.push(`<span class="tks-pt-el">${esc(d.elapsed)}</span>`);
+    if (d.wx) sub.push(ed(d.wx.field, 'Weather', `<i class="fa-solid ${bnWeatherIcon(d.wx.value)}" aria-hidden="true"></i>${esc(d.wx.value)}${d.dot(d.wx.changed)}`, 'tks-pt-wx'));
+    if (sub.length) parts.push(`<span class="tks-pt-sub">${sub.join('<span aria-hidden="true">·</span>')}</span>`);
+    return `<div class="tks-pt-where">${parts.join('')}</div>`;
+}
+function ptEditor() {
+    if (!colEdit) return '';
+    const locked = !!lkGet([colEdit.field]);
+    return `<form class="tks-col-editor" data-col-form="1">
+        <label><span>${esc(colEdit.label)}</span><input type="text" class="text_pole" name="v" value="${esc(colEdit.value)}" autocomplete="off"></label>
+        <div class="tks-col-editbtns">${colEdit.label !== 'Time' ? lkBtn([colEdit.field], colEdit.value, `the ${colEdit.label.toLowerCase()}`) : ''}<span class="tks-bn-gap"></span>
+          <button type="button" class="tks-bn-btn tks-col-txt" data-bn="col-edit-cancel">Cancel</button><button type="submit" class="tks-bn-btn tks-col-txt is-primary">Save</button></div>
+        <small>Saves to the tracker on the latest message${locked ? ' (and the lock keeps it)' : ''}, so the next reply sees it.</small></form>`;
+}
+/** History: arrows, a dot for each of the last few trackers, the message number, Latest. */
+function ptHistory(at, latest) {
+    const chat = ctx().chat || [];
+    const recent = [];
+    for (let i = latest; i >= 0 && recent.length < 4; i--) if (bnHasTracker(chat[i])) recent.unshift(i);
+    if (!recent.includes(at)) { recent.shift(); recent.unshift(at); recent.sort((a, b) => a - b); }
+    const before = bnLastTracked(at - 1), after = at < latest ? dkNextTracked(at + 1) : -1;
+    const arrow = (dir, to, icon, name) => `<button type="button" class="tks-bn-btn tks-dkc-arrow" data-bn="hist" data-dir="${dir}" data-to="${to}"${to < 0 ? ' disabled' : ''} title="${name}" aria-label="${name}"><i class="fa-solid ${icon}" aria-hidden="true"></i></button>`;
+    const dots = recent.map(i => {
+        const tm = dkWhen(bnText(chat[i]?.tracker?.Time ?? chat[i]?.tracker?.time ?? '')).clock;
+        return `<button type="button" class="tks-pt-hdot${i === at ? ' is-on' : ''}" data-bn="hist" data-dir="dot" data-to="${i === latest ? 'latest' : i}" title="Message #${i}${tm ? ` · ${esc(tm)}` : ''}" aria-label="The tracker on message #${i}${tm ? `, ${esc(tm)}` : ''}" aria-pressed="${i === at}"><span></span></button>`;
+    }).join('');
+    return `<div class="tks-dkc-nav tks-pt-hist" role="group" aria-label="Tracker history">
+        ${arrow('prev', before, 'fa-chevron-left', before < 0 ? 'No earlier tracker' : `The tracker on message #${before}`)}${dots}${arrow('next', after, 'fa-chevron-right', after < 0 ? 'This is the latest tracker' : `The tracker on message #${after}`)}
+        <span class="tks-dkc-post" tabindex="-1">#${at}</span>
+        ${at !== latest ? `<button type="button" class="tks-dkc-latest" data-bn="hist" data-dir="latest" data-to="latest" title="Back to the tracker on message #${latest}">Latest</button>` : '<span class="tks-dkc-now">Latest</span>'}
+      </div>`;
+}
+function ptImg(name, find, cls) {
+    const url = find.full(name);
+    return `<span class="${cls}" style="--dk-hue: ${dkHue(name)}"><b>${esc(dkInitial(name))}</b>${url ? `<img src="${esc(url)}" alt="" loading="lazy" onerror="this.remove()">` : ''}</span>`;
+}
+function ptHero(cur, d, find) {
+    const rows = cur.c?.rows || [];
+    const poseRow = rows.find(r => DK_SUMMARY.test(r.key) && r.v);
+    const poseLock = poseRow && cur.field ? lkBtn([cur.field, cur.name, poseRow.key], poseRow.v, `${cur.name}'s ${dkLabel(poseRow.key).toLowerCase()}`) : '';
+    const pose = poseRow?.v || (cur.away ? (cur.place ? `Away · ${cur.place}` : 'Not in this scene') : cur.c ? colSummary(cur.c) : '');
+    const thought = thMode(settings()) === 'off' ? null : rows.find(r => DK_THOUGHT.test(r.key) && r.v);
+    const shown = thought && dkThShown(cur.name);
+    return `<div class="tks-pt-hero">
+        ${ptImg(cur.name, find, 'tks-pt-img')}
+        ${ppCardKey() ? `<button type="button" class="tks-bn-btn tks-pt-ppbtn" data-bn="portrait" data-name="${esc(cur.name)}" title="Choose ${esc(cur.name)}'s portrait" aria-label="Choose ${esc(cur.name)}'s portrait"><i class="fa-solid fa-image-portrait" aria-hidden="true"></i></button>` : ''}
+        <div class="tks-pt-over">
+          <div class="tks-pt-nameline"><span class="tks-pt-name">${esc(cur.name)}</span>${d.dot(cur.c?.changed)}<span class="tks-bn-gap"></span>
+            ${thought ? `<button type="button" class="tks-pt-thbtn${shown ? ' is-on' : ''}" data-bn="thought" data-name="${esc(cur.name)}" aria-pressed="${!!shown}" title="Private thoughts: shown only to you, never sent to the story"><i class="fa-solid ${shown ? 'fa-eye-slash' : 'fa-eye'}" aria-hidden="true"></i>${shown ? 'Hide thoughts' : 'Thoughts'}</button>` : ''}</div>
+          ${pose ? `<p class="tks-pt-pose"><span>${esc(pose)}</span>${poseLock}</p>` : ''}
+          ${shown ? `<p class="tks-pt-thought"><i class="fa-solid fa-cloud" aria-hidden="true"></i><span>${esc(thought.v)}</span></p>` : ''}
+        </div></div>`;
+}
+function ptFaces(p, d, find, curName, speaker, following, s) {
+    const faces = p.main.map(x => {
+        const c = x.c, on = c.name === curName, hurt = colHurt(c), last = speaker && c.name === speaker;
+        const label = [c.name, d.marks && c.changed ? 'changed this turn' : '', hurt ? 'hurt' : '', last ? 'spoke last' : '', on ? 'shown' : ''].filter(Boolean).join(', ');
+        return `<button type="button" class="tks-pt-face${on ? ' is-on' : ''}" data-bn="pt-pick" data-name="${esc(c.name)}" aria-pressed="${on}" aria-label="${esc(label)}" title="${esc(c.name)}">
+            ${ptImg(c.name, find, 'tks-pt-av')}${d.marks && c.changed ? '<span class="tks-col-dot"></span>' : ''}${hurt ? '<span class="tks-col-hurt" title="Hurt"><i class="fa-solid fa-heart-pulse" aria-hidden="true"></i></span>' : ''}${last ? '<span class="tks-pt-last">last</span>' : ''}</button>`;
+    }).join('');
+    const sw = s.ptAfterPick === 'switch';
+    const label = following ? 'Follows who spoke last' : sw ? `${curName} until the next message` : `Stays on ${curName} · follow`;
+    const title = following ? 'Click a face to keep someone else in view' : 'Go back to showing whoever spoke last';
+    return `<div class="tks-pt-faces">${faces}<span class="tks-bn-gap"></span>
+        <button type="button" class="tks-pt-follow${following ? '' : ' is-held'}" data-bn="pt-follow" aria-pressed="${following}" title="${title}"><i class="fa-solid ${following ? 'fa-arrows-rotate' : 'fa-thumbtack'}" aria-hidden="true"></i><span>${esc(label)}</span></button></div>`;
+}
+function ptFields(cur, d) {
+    if (!cur.c) return '';
+    const c = cur.c, field = cur.field, marks = d.marks;
+    const lock = (r, what) => (field && r.key ? lkBtn([field, c.name, r.key], r.v, `${c.name}'s ${what}`) : '');
+    const health = c.rows.filter(r => DK_HEALTH.test(r.key) && r.v);
+    const rows = c.rows.filter(r => !health.includes(r) && !DK_THOUGHT.test(r.key) && !DK_SUMMARY.test(r.key) && r.v);
+    return `<div class="tks-pt-fields">${health.map(r => dkHealthRow(r, marks, lock(r, dkLabel(r.key).toLowerCase()))).join('')}
+        ${rows.map(r => `<div class="tks-pt-f"><div class="tks-dkc-fl"><span>${esc(dkLabel(r.key))}${d.dot(r.changed)}</span>${lock(r, dkLabel(r.key).toLowerCase())}</div><div class="tks-dkc-fv${marks && r.changed ? ' is-changed' : ''}">${esc(r.v)}</div></div>`).join('')}</div>`;
+}
+/** The first few things Chronicle holds about the person (relationships, then promises). */
+function ptChronicle(name) {
+    const r = chrFor(name);
+    if (!r) return '';
+    const all = [...r.rel.map(x => ({ k: `With ${x.with}`, icon: 'fa-heart-pulse', text: x.text, cls: '' })), ...r.prom.map(x => ({ k: 'Promised', icon: 'fa-handshake', text: x.text, cls: ' is-promise' }))];
+    const shown = all.slice(0, 4);
+    return `<section class="tks-pt-chr" aria-label="From Chronicle"><div class="tks-pt-chrhead"><h4 class="tks-dk-h">From Chronicle</h4><span class="tks-bn-gap"></span>
+        <button type="button" class="tks-pt-chrall" data-bn="chronicle-person" data-name="${esc(name)}" title="Everything Chronicle has on ${esc(name)}"><i class="fa-solid fa-book-open" aria-hidden="true"></i>${all.length > shown.length ? `All ${all.length} in Chronicle` : 'Open in Chronicle'}</button></div>
+        ${shown.map(x => `<div class="tks-pt-chrrow${x.cls}"><span class="tks-chr-k"><i class="fa-solid ${x.icon}" aria-hidden="true"></i>${esc(x.k)}</span><span class="tks-pt-chrv" title="${esc(x.text)}">${esc(x.text)}</span></div>`).join('')}</section>`;
+}
+function ptRail(m, s, d, p, find, away, curName) {
+    const face = (name, changed, cls, title, extra = '') => `<button type="button" class="tks-pt-rface${cls}${name === curName ? ' is-on' : ''}" data-bn="pt-pick" data-name="${esc(name)}" aria-pressed="${name === curName}" aria-label="${esc(title)}" title="${esc(title)}">${ptImg(name, find, 'tks-pt-av')}${d.marks && changed ? '<span class="tks-col-dot"></span>' : ''}${extra}</button>`;
+    const sup = p.support.map(x => face(x.c.name, x.c.changed, '', `${x.c.name} · here${colSummary(x.c) ? ` · ${colSummary(x.c)}` : ''}`)).join('');
+    const gone = away.map(a => face(a.name, a.changed, ' is-away', `${a.name}${a.place ? ` · ${a.place}` : ' · away'}`)).join('');
+    const npcs = s.bannerNpcs === 'hide' ? [] : p.npc;
+    const npcHtml = npcs.length ? `<span class="tks-pt-railsep">NPCs</span>${npcs.map(x => face(x.c.name, x.c.changed, ' is-npc', `${x.c.name}${colSummary(x.c) ? ` · ${colSummary(x.c)}` : ''}`)).join('')}` : '';
+    return `${sup || gone ? `<span class="tks-pt-railsep">Cast</span>${sup}${gone}` : ''}${npcHtml}<span class="tks-bn-gap"></span>${colSetBtn()}`;
+}
+
+function ptRender(bar, m, s, d, at, latest) {
+    const head = bar.querySelector('.tks-bn-head'), body = bar.querySelector('.tks-bn-body');
+    const rail = bar.querySelector('.tks-col-castrail'), foot = bar.querySelector('.tks-col-foot'), pop = bar.querySelector('.tks-col-pop');
+    const left = s.dockSide === 'left';
+    const p = colPeople(m);
+    const find = dkAvatarIndex();
+    const away = ptAway(m, p);
+    bar.classList.add('has-castrail');
+    bar.dataset.cast = 'rail';
+    bar.style.setProperty('--col-k', '1');
+    // who is shown: the person picked by hand, else whoever spoke last
+    if (ptPick && s.ptAfterPick === 'switch' && (ctx().chat || []).length !== ptPickAt) ptPick = null;
+    const all = [...p.main, ...p.support, ...p.npc];
+    if (ptPick && !all.some(x => x.c.name === ptPick) && !away.some(a => a.name === ptPick)) ptPick = null;
+    const speaker = ptSpeaker(p);
+    const following = !ptPick;
+    const curName = ptPick || speaker || all[0]?.c.name || null;
+    const hit = all.find(x => x.c.name === curName);
+    const gone = !hit && away.find(a => a.name === curName);
+    const cur = hit ? { name: hit.c.name, c: hit.c, field: hit.field, npc: hit.npc } : gone ? { name: gone.name, away: true, place: gone.place } : null;
+    const time = s.ptTime === 'ribbon' ? 'ribbon' : 'dial';
+    head.innerHTML = `<div class="tks-col-bar">${ptHistory(at, latest)}<span class="tks-bn-gap"></span>
+          <button type="button" class="tks-bn-btn" data-bn="edit" title="Open this tracker in Tracker Enhanced (edit or regenerate)" aria-label="Edit tracker"><i class="fa-solid fa-pen" aria-hidden="true"></i></button>
+          <button type="button" class="tks-bn-btn" data-bn="side" title="Move the column to the ${left ? 'right' : 'left'}" aria-label="Move the column to the ${left ? 'right' : 'left'}"><i class="fa-solid fa-arrow-right-arrow-left" aria-hidden="true"></i></button>
+          <button type="button" class="tks-bn-btn tks-pt-foldbtn${left ? '' : ' is-right'}" data-bn="min" title="Fold the column to the edge" aria-label="Fold the column">${PT_FOLD_SVG}</button></div>
+        ${time === 'dial' ? `<div class="tks-pt-scene">${d.time ? ptDial(d) : ''}${ptWhere(d)}</div>` : `<div class="tks-pt-scene is-ribbon">${ptWhere(d)}${d.time ? ptRibbon(d) : ''}</div>`}
+        ${ptEditor()}`;
+    rail.innerHTML = ptRail(m, s, d, p, find, away, curName);
+    const parts = [];
+    if (cur) {
+        parts.push(ptHero(cur, d, find));
+        if (p.main.length) parts.push(ptFaces(p, d, find, curName, speaker, following, s));
+        else parts.push(`<div class="tks-pt-faces is-empty"><span class="tks-bn-gap"></span><button type="button" class="tks-pt-follow${following ? '' : ' is-held'}" data-bn="pt-follow">${following ? 'Follows who spoke last' : 'Follow who spoke last'}</button></div>`);
+        parts.push(ptFields(cur, d));
+        if (!cur.npc) parts.push(ptChronicle(cur.name));
+    } else parts.push(`<div class="tks-col-cast is-empty"><span class="tks-dkc-empty">No one in this tracker.</span>${colSetBtn(true)}</div>`);
+    // (Living World's off-screen events stay in its own banner here)
+    const top = body.scrollTop;
+    body.removeAttribute('role');
+    body.innerHTML = parts.join('');
+    if (at !== latest) for (const b of bar.querySelectorAll('.tks-dk-lock')) b.remove();
+    body.scrollTop = top;
+    foot.innerHTML = ''; foot.hidden = true;
+    pop.innerHTML = colSetup ? colSetupHtml(s, p) : '';
+    pop.classList.toggle('is-open', !!pop.innerHTML);
+    if (colEdit) { const inp = head.querySelector('.tks-col-editor input'); if (inp && document.activeElement?.closest?.('#tks-banner') == null) inp.focus(); }
 }
 
 // --------------------------------------------------------- weather layer ---
@@ -2882,7 +3167,7 @@ function panelHtml() {
             ${tog('banner', 'Show the scene banner', 'A strip above the chat with the latest tracker. Click it for the details.')}
             ${when('banner=true', `
               ${sel('bannerMode', 'Show as', 'The buttons on the banner, window and dock switch between these too. At 1000px wide or less it is always the banner.', BN_MODES)}
-              ${when('bannerMode=dock', `${sel('dockLook', 'Dock design', 'Story column, Cast and Tiles fold to a rail of date, time, place, weather and who is present', DOCK_LOOKS)}${sel('dockSide', 'Dock side', '', BN_SIDES)}${when('dockLook=column', `${rng('colWidth', 'Column width', 'A share of the window; you can also drag the column\'s inner edge', 25, 55, 1)}${sel('colCast', 'Cast layout', 'Also in the column\'s Set cast panel', COL_CASTS)}${sel('colSize', 'Portrait size', 'How big the cast pictures are, in every layout', COL_SIZES)}${sel('colDetails', 'A person\'s details', 'Open below the cast, or as a pop-up over the column', COL_DETAILS)}`)}${when('dockLook!=column', `${tog('dockOver', 'Open over the chat', 'The open dock lies over the messages instead of narrowing the chat; the chat keeps only the folded dock\'s room')}${rng('dockWidth', 'Dock width', 'How wide the open dock is', 260, 640, 10)}`)}${rng('timelineCount', 'Timeline entries shown', 'With Chronicle: how many of the latest milestones the dock and banner show; the button opens the full timeline in Chronicle\'s window', 3, 20, 1)}`)}
+              ${when('bannerMode=dock', `${sel('dockLook', 'Dock design', 'Portrait column, Story column, Cast and Tiles fold to a rail of date, time, place, weather and who is present', DOCK_LOOKS)}${sel('dockSide', 'Dock side', '', BN_SIDES)}${when('dockLook=column', `${rng('colWidth', 'Column width', 'A share of the window; you can also drag the column\'s inner edge', 25, 55, 1)}${sel('colCast', 'Cast layout', 'Also in the column\'s Set cast panel', COL_CASTS)}${sel('colSize', 'Portrait size', 'How big the cast pictures are, in every layout', COL_SIZES)}${sel('colDetails', 'A person\'s details', 'Open below the cast, or as a pop-up over the column', COL_DETAILS)}`)}${when('dockLook=portrait', `${rng('ptWidth', 'Column width', 'In pixels; you can also drag the column\'s inner edge', 360, 640, 10)}${sel('ptTime', 'Time', 'How the hour is drawn at the top', PT_TIMES)}${sel('ptAfterPick', 'A face you click', 'The big portrait follows whoever spoke last; a face you click', PT_AFTER)}`)}${when('dockLook!=column,portrait', `${tog('dockOver', 'Open over the chat', 'The open dock lies over the messages instead of narrowing the chat; the chat keeps only the folded dock\'s room')}${rng('dockWidth', 'Dock width', 'How wide the open dock is', 260, 640, 10)}`)}${rng('timelineCount', 'Timeline entries shown', 'With Chronicle: how many of the latest milestones the dock and banner show; the button opens the full timeline in Chronicle\'s window', 3, 20, 1)}`)}
               ${row('Shared portraits folder', 'Pictures here can be portraits in every chat. A folder in SillyTavern\'s images (data/default-user/user/images); the portrait picker in the dock can add to it.', `<input type="text" class="text_pole" data-k="portraitFolder" maxlength="80" placeholder="Tracker Portraits" spellcheck="false">`)}
               ${sel('bannerLook', 'Banner design', 'Your tracker style follows the Style, Top line and Cards settings. Phones always get the compact line.', BN_LOOKS)}
               ${sel('bannerMsgs', 'Under the messages', 'What stays in the chat itself', BN_MSGS)}
