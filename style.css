@@ -2080,6 +2080,8 @@ html.tks-col-resizing #sheld, html.tks-col-resizing #tks-banner { transition: no
 #tks-banner .tks-pt-clock { position: absolute; left: 0; right: 0; bottom: 0; text-align: center; font-family: var(--bn-head); font-size: 1.2em; font-weight: 600; line-height: 1; }
 #tks-banner .tks-pt-clock small { margin-left: 2px; font-size: .55em; color: var(--bn-mut); }
 #tks-banner .tks-pt-dial .tks-bn-dot { position: absolute; top: 0; right: 4px; }
+/* 1.23.4: the time zone ("EST") sits inside the arc, above the clock */
+#tks-banner .tks-pt-zone { position: absolute; left: 0; right: 0; top: 34%; text-align: center; font-size: .62em; font-weight: 600; letter-spacing: .08em; line-height: 1; color: var(--bn-mut); pointer-events: none; }
 #tks-banner .tks-pt-where { flex: 1; min-width: 0; display: flex; flex-direction: column; align-items: flex-start; gap: 1px; }
 #tks-banner .tks-pt-where button { max-width: 100%; padding: 0; border: 0; background: none; color: inherit; font: inherit; text-align: left; cursor: pointer; border-radius: 4px; }
 #tks-banner .tks-pt-where button:hover { color: var(--bn-a); }
@@ -2178,3 +2180,154 @@ html.tks-col-resizing #sheld, html.tks-col-resizing #tks-banner { transition: no
 /* 1.21.4: a change dot in a field's label stays a dot (the label row stretches its spans) */
 #tks-banner .tks-dkc-fl > span.tks-bn-dot { flex: none; padding: 0; }
 #tks-banner .tks-dkc-fl > span > .tks-bn-dot { margin-left: 6px; vertical-align: .12em; }
+
+/* ------------------------------------------------ 1.22: the scene column ---
+   No pictures: four tiles (date, time, place, weather), then who's here as a short list.
+   1.22.1: every colour starts from the theme (--bn-a accent, --bn-bg surface, --bn-text, --bn-mut, --bn-rule).
+   The time of day and the weather only lean the accent (--sc-lean of a hint colour), so a new theme
+   recolours the whole column. --sc-lean: 0% makes every tile plain accent. */
+#tks-banner.tks-sc {
+  --sc-lean: 100%;   /* 1.22.3: the tiles keep their own colours; Tile colours: Your theme sets 0% */
+  --sc-hurt: var(--tks-sc-hurt, #ff6b81);                                            /* the heart, as in the other docks */
+  --sc-minor: var(--tks-sc-minor, color-mix(in srgb, #6bb8ff 70%, var(--bn-text)));   /* the droplet, as in the other docks */
+  --sc-thought: var(--tks-sc-thought, var(--SmartThemeQuoteColor, color-mix(in srgb, var(--bn-a) 40%, var(--bn-text))));
+  --sc-ink: color-mix(in srgb, var(--bn-text) 74%, transparent);
+}
+#tks-banner.tks-sc .tks-dk-tab { display: none !important; }
+#tks-banner.tks-sc .tks-bn-head { max-height: none; overflow: visible; gap: 10px; padding: 6px 10px 12px 12px; border-bottom: 1px solid var(--bn-rule); }
+#tks-banner.tks-sc .tks-bn-body { padding: 4px 0 18px; gap: 0; font-size: 1.08em; }   /* 1.23.3: a little larger from Here down */
+#tks-banner .tks-sc-tiles { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
+#tks-banner .tks-sc-tiles.is-odd > :last-child { grid-column: 1 / -1; }
+#tks-banner .tks-sc-tile {
+  --hint: var(--bn-a);
+  --k: color-mix(in srgb, var(--hint) var(--sc-lean), var(--bn-a));
+  position: relative; overflow: hidden; display: flex; flex-direction: column; justify-content: flex-end; gap: 1px;
+  min-height: 108px; box-sizing: border-box; padding: 11px 12px; margin: 0; text-align: left;
+  border-radius: var(--lrt-radius-xl, 14px); border: 1px solid color-mix(in srgb, var(--k) 38%, var(--bn-rule));
+  background: linear-gradient(200deg, color-mix(in srgb, var(--k) 28%, var(--bn-bg)) 0%, color-mix(in srgb, var(--k) 6%, var(--bn-bg)) 85%);
+  color: var(--bn-text); font: inherit; cursor: pointer;
+}
+#tks-banner button.tks-sc-tile:hover, #tks-banner button.tks-sc-tile:focus-visible { border-color: color-mix(in srgb, var(--k) 75%, transparent); outline: none; }
+#tks-banner .tks-sc-tile > * { position: relative; }
+#tks-banner .tks-sc-title { display: flex; align-items: center; flex-wrap: wrap; gap: 4px 7px; font-family: var(--bn-head); font-size: 1.12em; font-weight: 600; line-height: 1.2; overflow-wrap: anywhere; }
+#tks-banner .tks-sc-sub { font-size: .8em; line-height: 1.3; color: color-mix(in srgb, var(--bn-text) 72%, var(--k)); overflow-wrap: anywhere; }
+#tks-banner .tks-sc-kicker { font-size: .7em; font-weight: 700; letter-spacing: .12em; text-transform: uppercase; color: color-mix(in srgb, var(--k) 55%, var(--bn-text)); }
+#tks-banner .tks-sc-art { position: absolute !important; right: -18px; bottom: -22px; width: 118px; height: 118px; opacity: .3; pointer-events: none; }
+#tks-banner .tks-sc-art path { fill: none; stroke: color-mix(in srgb, var(--k) 55%, var(--bn-text)); stroke-width: 3.2; stroke-linecap: round; stroke-linejoin: round; }
+#tks-banner .tks-sc-art path.is-fill { fill: color-mix(in srgb, var(--k) 55%, var(--bn-text)); fill-opacity: .55; stroke: none; }
+#tks-banner .tks-sc-tile.is-place .tks-sc-art { right: -30px; bottom: -30px; }
+#tks-banner .tks-sc-tile.is-place .tks-sc-art path { stroke-width: 2.2; }
+#tks-banner .tks-sc-tile.is-place, #tks-banner .tks-sc-tile.is-wx { justify-content: flex-start; }
+#tks-banner .tks-sc-tile.is-wx .tks-sc-sub { max-width: 72%; }
+#tks-banner .tks-sc-tag { font-family: var(--bn-font, inherit); font-size: .58em; font-weight: 600; letter-spacing: .08em; text-transform: uppercase; padding: 1px 7px; border-radius: 999px; border: 1px solid color-mix(in srgb, var(--k) 50%, transparent); color: color-mix(in srgb, var(--k) 45%, var(--bn-text)); }
+/* date and place: the accent itself (the place a little quieter) */
+html.tks-sc-tiles-theme #tks-banner.tks-sc { --sc-lean: 0%; }
+#tks-banner .tks-sc-tile.is-date { --hint: #6a55c8; }
+#tks-banner .tks-sc-tile.is-place { --hint: #7a64d0; }
+#tks-banner .tks-sc-bigday { position: absolute !important; right: -4px; bottom: -30px; font-family: var(--bn-head); font-size: 7.6em; font-weight: 600; line-height: 1; color: var(--k); opacity: .17; pointer-events: none; }
+#tks-banner .tks-sc-tile.is-date .tks-sc-title { font-size: 1.85em; line-height: 1.1; }   /* 1.22.5: bigger */
+/* time: the accent, leaning toward the light of the hour */
+#tks-banner .tks-sc-tile.is-time { align-items: center; justify-content: center; cursor: default; gap: 2px;
+  background: radial-gradient(circle at 28% 8%, color-mix(in srgb, var(--k) 42%, var(--bn-bg)) 0%, color-mix(in srgb, var(--k) 13%, var(--bn-bg)) 50%, color-mix(in srgb, var(--k) 4%, var(--bn-bg)) 100%); }
+#tks-banner .tks-sc-tile.is-time.is-dawn { --hint: #e08a6a; }
+#tks-banner .tks-sc-tile.is-time.is-morning { --hint: #e8b04a; }
+#tks-banner .tks-sc-tile.is-time.is-day { --hint: #e8c45e; }
+#tks-banner .tks-sc-tile.is-time.is-dusk { --hint: #d96a42; }
+#tks-banner .tks-sc-tile.is-time.is-night { --hint: #4a4fc0; }
+#tks-banner .tks-sc-tile.is-time .tks-pt-arc { stroke: color-mix(in srgb, var(--bn-text) 14%, transparent); }
+#tks-banner .tks-sc-tile.is-time .tks-pt-arcpast, #tks-banner .tks-sc-tile.is-time .tks-pt-arcpast.is-day { stroke: color-mix(in srgb, var(--k) 80%, var(--bn-text)); }
+#tks-banner .tks-sc-tile.is-time .tks-pt-arcmark { fill: color-mix(in srgb, var(--k) 40%, var(--bn-text)); stroke: var(--bn-bg); }
+#tks-banner .tks-sc-phase { font-size: .74em; letter-spacing: .04em; color: color-mix(in srgb, var(--k) 55%, var(--bn-text)); }
+#tks-banner .tks-sc-ribbon { display: flex; flex-direction: column; align-items: center; gap: 5px; width: 100%; padding: 0; border: 0; background: none; color: inherit; font: inherit; cursor: pointer; }
+#tks-banner .tks-sc-clock { display: flex; align-items: baseline; gap: 3px; font-family: var(--bn-head); font-size: 2em; font-weight: 600; line-height: 1; }
+#tks-banner .tks-sc-clock small { font-size: .5em; color: var(--bn-mut); }
+#tks-banner .tks-sc-clock small.tks-sc-zone { font-size: .36em; letter-spacing: .06em; }
+#tks-banner .tks-sc-ribbar { --night: color-mix(in srgb, var(--bn-text) 12%, var(--bn-bg)); --sun: color-mix(in srgb, var(--k) 75%, var(--bn-text));
+  position: relative; display: block; width: 100%; height: 6px; border-radius: 6px;
+  background: linear-gradient(90deg, var(--night) 0%, var(--night) 21%, color-mix(in srgb, var(--sun) 55%, var(--night)) 26%, var(--sun) 40%, var(--sun) 66%, color-mix(in srgb, var(--sun) 55%, var(--night)) 76%, var(--night) 82%, var(--night) 100%); }
+#tks-banner .tks-sc-ribmark { position: absolute; top: -5px; width: 4px; height: 16px; margin-left: -2px; border-radius: 2px; background: color-mix(in srgb, var(--k) 30%, var(--bn-text)); box-shadow: 0 0 0 2px var(--bn-bg); }
+#tks-banner .tks-sc-ribticks { display: flex; justify-content: space-between; width: 100%; font-size: .62em; color: var(--bn-mut); }
+/* weather: the accent, leaning toward the weather */
+#tks-banner .tks-sc-tile.is-wx.is-clear { --hint: #e8b04a; }
+#tks-banner .tks-sc-tile.is-wx.is-night { --hint: #5a5ad8; }
+#tks-banner .tks-sc-tile.is-wx.is-cloud { --hint: var(--bn-mut); }
+#tks-banner .tks-sc-tile.is-wx.is-rain { --hint: #3f80cc; }
+#tks-banner .tks-sc-tile.is-wx.is-snow { --hint: #8ab4ea; }
+#tks-banner .tks-sc-tile.is-wx.is-storm { --hint: #7a50c8; }
+#tks-banner .tks-sc-tile.is-wx.is-mist { --hint: var(--bn-mut); }
+#tks-banner .tks-sc-tile.is-wx.is-wind { --hint: #4fb0aa; }
+/* the editor under the tiles */
+#tks-banner.tks-sc .tks-col-editor { margin: 0; }
+
+/* sections */
+#tks-banner .tks-sc-sec { display: flex; flex-direction: column; padding: 10px 12px 4px; }
+#tks-banner .tks-sc-sec + .tks-sc-sec { margin: 8px 12px 0; padding: 10px 0 4px; border-top: 1px solid var(--bn-rule); }
+#tks-banner .tks-sc-head { display: flex; align-items: center; gap: 8px; min-height: 30px; padding: 0 8px; }
+#tks-banner .tks-sc-h { margin: 0; font-size: .76em; font-weight: 700; letter-spacing: .09em; text-transform: uppercase; color: var(--bn-mut); }
+#tks-banner .tks-sc-n { font-size: .78em; color: color-mix(in srgb, var(--bn-mut) 80%, transparent); }
+#tks-banner .tks-sc-head .tks-col-setbtn { width: 28px; height: 28px; }
+#tks-banner .tks-sc-sub-h { display: block; padding: 10px 8px 2px; font-size: .7em; font-weight: 600; letter-spacing: .07em; text-transform: uppercase; color: color-mix(in srgb, var(--bn-mut) 80%, transparent); }
+/* a person: the whole row, thought included, is one button */
+#tks-banner .tks-sc-person { border-radius: var(--lrt-radius, 10px); margin-bottom: 2px; }
+#tks-banner .tks-sc-person.is-open { background: var(--bn-card); }
+#tks-banner .tks-sc-row { display: flex; flex-direction: column; gap: 2px; width: 100%; min-height: 44px; box-sizing: border-box; padding: 8px; border: 0; border-radius: var(--lrt-radius, 10px); background: none; color: inherit; font: inherit; text-align: left; cursor: pointer; }
+#tks-banner .tks-sc-row:hover, #tks-banner .tks-sc-row:focus-visible { background: var(--bn-soft); outline: none; }
+#tks-banner .tks-sc-row:focus-visible { box-shadow: inset 0 0 0 2px color-mix(in srgb, var(--bn-a) 60%, transparent); }
+#tks-banner .tks-sc-person.is-open .tks-sc-row:hover { background: none; }
+#tks-banner .tks-sc-nameline { display: flex; align-items: center; gap: 8px; width: 100%; }
+#tks-banner .tks-sc-hue { flex: none; width: 8px; height: 8px; border-radius: 50%; background: color-mix(in srgb, hsl(var(--dk-hue, 30) 45% 62%) 70%, var(--bn-a)); }
+html.tks-sc-dots-one #tks-banner .tks-sc-hue { background: var(--tks-sc-dot, var(--bn-a)); }
+html.tks-sc-dots-off #tks-banner .tks-sc-hue:not(.has-own) { visibility: hidden; }
+#tks-banner .tks-sc-hue.has-own { background: var(--sc-own) !important; }
+
+#tks-banner .tks-sc-name { font-weight: 600; font-size: 1.04em; }
+#tks-banner .tks-sc-hurt { display: inline-flex; color: var(--sc-hurt); font-size: .9em; }
+#tks-banner .tks-sc-minor { display: inline-flex; color: var(--sc-minor); font-size: .78em; }
+#tks-banner .tks-sc-chev { font-size: .72em; color: var(--bn-mut); transition: transform .15s; }
+#tks-banner .tks-sc-person.is-open .tks-sc-chev, #tks-banner .tks-sc-awaybtn[aria-expanded="true"] .tks-sc-chev { transform: rotate(90deg); }
+#tks-banner .tks-sc-pose { padding-left: 16px; font-size: .9em; color: var(--sc-ink); }
+#tks-banner .tks-sc-thought { display: block; padding: 3px 2px 1px 16px; font-family: var(--bn-head); font-style: italic; font-size: .93em; line-height: 1.45; color: var(--sc-thought); }
+#tks-banner .tks-sc-fields { display: flex; flex-direction: column; gap: 7px; padding: 2px 10px 12px 24px; }
+#tks-banner .tks-sc-f { display: grid; grid-template-columns: 72px minmax(0, 1fr) auto; align-items: start; gap: 10px; font-size: .9em; }
+#tks-banner .tks-sc-k { color: var(--bn-mut); }
+#tks-banner .tks-sc-f.is-hurt .tks-sc-k { color: var(--sc-hurt); }
+#tks-banner .tks-sc-f.is-minor .tks-sc-k { color: var(--sc-minor); }
+#tks-banner .tks-sc-f.is-changed .tks-sc-v { color: var(--bn-chg); }
+#tks-banner .tks-sc-f .tks-dk-lock { opacity: .5; }
+#tks-banner .tks-sc-f:hover .tks-dk-lock, #tks-banner .tks-sc-f .tks-dk-lock.is-on { opacity: 1; }
+#tks-banner .tks-sc-links { display: flex; flex-wrap: wrap; gap: 4px 14px; padding-top: 2px; }
+#tks-banner .tks-sc-link { padding: 2px 0; border: 0; background: none; color: var(--bn-a); font: inherit; font-size: .82em; text-decoration: underline; text-underline-offset: 2px; cursor: pointer; }
+#tks-banner .tks-sc-link:hover { color: var(--bn-text); }
+/* NPCs */
+#tks-banner .tks-sc-npcs { padding: 8px 8px 4px; font-size: .9em; color: var(--bn-mut); }
+#tks-banner .tks-sc-npch { color: color-mix(in srgb, var(--bn-mut) 75%, transparent); margin-right: 4px; }
+#tks-banner .tks-sc-npc { padding: 2px 0; border: 0; background: none; color: var(--bn-text); font: inherit; cursor: pointer; border-radius: 4px; }
+#tks-banner .tks-sc-npc:hover, #tks-banner .tks-sc-npc.is-on { color: var(--bn-a); }
+#tks-banner .tks-sc-person.is-npc { margin-top: 4px; }
+/* off-screen */
+#tks-banner .tks-sc-awaybtn { display: flex; align-items: center; gap: 8px; width: 100%; min-height: 40px; padding: 0 8px; border: 0; border-radius: var(--lrt-radius, 10px); background: none; color: inherit; font: inherit; cursor: pointer; text-align: left; }
+#tks-banner .tks-sc-awaybtn:hover, #tks-banner .tks-sc-awaybtn:focus-visible { background: var(--bn-soft); outline: none; }
+#tks-banner .tks-sc-hint { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: .8em; color: var(--bn-mut); }
+#tks-banner .tks-sc-awaylist { display: grid; grid-template-columns: minmax(70px, auto) minmax(0, 1fr); gap: 5px 12px; padding: 4px 8px 6px; font-size: .88em; }
+#tks-banner .tks-sc-an { display: flex; align-items: center; gap: 5px; }
+#tks-banner .tks-sc-ap { color: var(--bn-mut); }
+/* coming up */
+#tks-banner .tks-sc-coming .tks-sc-thread { padding: 2px 8px 0; }
+#tks-banner .tks-sc-due { padding: 1px 8px 0; font-size: .8em; color: var(--bn-mut); }
+#tks-banner .tks-sc-due.is-late { color: var(--sc-hurt); }
+#tks-banner .tks-sc-pick { display: inline-flex; align-items: center; gap: 5px; }
+#tks-banner .tks-sc-pick input[type="color"] { width: 16px; height: 16px; padding: 0; border: 1px solid var(--bn-rule); border-radius: 50%; background: none; cursor: pointer; }
+#tks-banner .tks-sc-pick input[type="color"]::-webkit-color-swatch-wrapper { padding: 0; }
+#tks-banner .tks-sc-pick input[type="color"]::-webkit-color-swatch { border: 0; border-radius: 50%; }
+#tks-banner .tks-sc-pick input[type="color"]::-moz-color-swatch { border: 0; border-radius: 50%; }
+/* 1.22.5: a bigger clock in the time tile */
+#tks-banner .tks-sc-tile.is-time .tks-pt-clock { font-size: 1.8em; }
+#tks-banner .tks-sc-tile.is-time .tks-pt-dial { width: 124px; height: 82px; }
+#tks-banner .tks-sc-tile.is-time .tks-pt-dial svg { width: 100%; height: 100%; }   /* 1.23.1: the arc scales with the bigger dial (it stayed 92 px wide, in the corner) */
+
+/* 1.23: Meteocons in the weather tile */
+#tks-banner .tks-sc-mc { position: absolute !important; right: -4px; bottom: 0; width: 96px; height: 96px; pointer-events: none; }
+#tks-banner .tks-sc-mc svg { display: block; width: 100%; height: 100%; overflow: visible; }
+#tks-banner .tks-sc-mc.is-monochrome { color: color-mix(in srgb, var(--k) 55%, var(--bn-text)); opacity: .75; }
+#tks-banner .tks-sc-mc.is-missing { display: none; }
+#tks-banner .tks-sc-tile.is-wx:has(.tks-sc-mc) .tks-sc-sub { max-width: 58%; }

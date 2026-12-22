@@ -7,6 +7,19 @@ the colours you leave empty follow its look.
 
 
 
+## 1.22: the Scene column
+**Layout → Dock design: Scene column.** The tracker with no pictures, beside the chat (the avatars stay in the chat). The Portrait column is still there as its own choice.
+- **Four tiles on top:** the date (a large faded day number), the time (the dial or the day ribbon, *Time*; tinted for dawn, morning, afternoon, dusk or night), the place (a faded compass) and the weather (a faded drawing and a colour for its type: clear, clear night, cloudy, rain, snow or sleet, storm, mist, wind; *Inside* when the location is indoors). Click a tile to correct it, with a lock for place and weather.
+- **Here:** one row per person: name, change dot, a heart when hurt or a droplet for tiredness and the like, and their posture. The main cast's thoughts show under them (following the *Thoughts* setting). Click a name to open their fields, each with its lock, plus Thoughts, Portrait and Chronicle. One person open at a time. NPCs share one "Also here" line; click one to open them.
+- **Off-screen** folds to a count (click for the list). **Coming up** shows Chronicle's soonest thread.
+- *Column width* in pixels (360–640, shared with the Portrait column), or drag the inner edge.
+- **Tile colours (1.22.3):** the tiles have their own colours: violet for the date and place, the light of the hour for the time, and the weather's colour for the weather. *Tile colours: Your theme* puts every tile in your accent instead. Surfaces and text come from your theme either way. The heart and droplet are the same as in the other docks. The whole row, thought included, highlights and opens as one.
+- **Text colours (1.22.2):** the thoughts use your theme's quote colour and the dots by the names your theme's accent. Each can be set under the Scene column's settings: *Thoughts colour*, *Dots by the names* (one colour, each person's own, or none) and *Dot colour*, *Hurt colour* (the heart) and *Tired colour* (the droplet). The dots for what changed follow *Change colour*.
+- **A dot colour for each person (1.22.4):** open someone and use *Dot colour* to pick the dot by their name; it's kept by name for every chat (*Reset dot* removes it). A colour you pick shows whatever *Dots by the names* says, and with *None* only the picked ones show.
+- **1.22.5:** a bigger clock and weekday; the weather tile always says *Inside* or *Outside* (the same test as the weather layer: a place counts as inside only when its name has an indoor word like hall, room or chambers).
+- **Weather icons (1.23):** the weather tile uses [Meteocons](https://meteocons.com) by Bas Milius (MIT; `meteocons/` holds the icons and their LICENSE): animated, in four styles (*Weather icons*: Fill, Flat, Line, or one colour that follows the tile), or the simple faded drawing. They stand still when *Weather → Motion* is *Always still*, or *Follow the system* and the system asks for less motion.
+- **Health (1.22):** plain exhaustion and soreness ("Exhausted", "Mild soreness in the right arm") now count as minor in every dock; "barely standing", "collapsing", "severe" or "extreme" still count as hurt.
+
 ## 1.20: the Story column
 **Layout → Dock design: Portrait column (1.21).** The tracker alone in a column beside the chat (Chronicle has its own column now: its *Column* mode docks on the other side).
 - On top: the tracker history (arrows and a dot for each of the last few trackers), the hour as a small dial or a day ribbon (*Time*), the place as the title with the wider area above it, and the date, time passed and weather. Click the time, place or weather to correct it.
